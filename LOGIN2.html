@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول - صنايعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- إضافة مكتبة Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "صنايعي";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30vw;
+            font-weight: 800;
+            color: rgba(59, 130, 246, 0.03);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .password-toggle {
+            cursor: pointer;
+            margin-right: -35px;
+            z-index: 10;
+            margin-top: 12px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .toast.success {
+            background-color: #10B981;
+            opacity: 1;
+        }
+        .toast.error {
+            background-color: #EF4444;
+            opacity: 1;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #3b82f6;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-8">
+    <div id="toast" class="toast"></div>
+    
+    <div class="bg-white rounded-xl shadow-lg w-11/12 md:w-3/4 lg:w-2/3 xl:w-1/3 overflow-hidden card-hover">
+        <div class="md:flex">
+            <!-- الجانب الأيسر (لصورة أو معلومات) -->
+            <div class="hidden md:block md:w-2/5 bg-gradient-to-b from-blue-600 to-blue-700 p-8 text-white">
+                <div class="flex flex-col h-full justify-center">
+                    <h1 class="text-3xl font-bold mb-6">مرحباً بعودتك!</h1>
+                    <p class="mb-4 flex items-center">
+                        <i class="fas fa-check-circle ml-2 text-blue-200"></i>
+                        <span>استمتع بتجربة أفضل الخدمات المنزلية</span>
+                    </p>
+                    <p class="mb-4 flex items-center">
+                        <i class="fas fa-check-circle ml-2 text-blue-200"></i>
+                        <span>إدارة طلباتك بسهولة وأمان</span>
+                    </p>
+                    <p class="mb-4 flex items-center">
+                        <i class="fas fa-check-circle ml-2 text-blue-200"></i>
+                        <span>تواصل مع أفضل الصنايعية</span>
+                    </p>
+                    <div class="mt-8">
+                        <p class="text-blue-200">ليس لديك حساب؟</p>
+                        <a href="register.html" class="inline-block mt-2 px-4 py-2 bg-white text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition duration-300">إنشاء حساب جديد</a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- الجانب الأيمن (نموذج تسجيل الدخول) -->
+            <div class="w-full md:w-3/5 p-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800">تسجيل الدخول</h2>
+                    <p class="text-gray-600">أدخل بياناتك للوصول إلى حسابك</p>
+                </div>
+                
+                <form id="loginForm">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="loginEmail">البريد الإlectronي</label>
+                        <input type="email" id="loginEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="example@example.com" required>
+                    </div>
+                    
+                    <div class="mb-4 relative">
+                        <label class="block text-gray-700 mb-2" for="loginPassword">كلمة المرور</label>
+                        <input type="password" id="loginPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أدخل كلمة المرور" required>
+                        <span class="password-toggle absolute left-3" onclick="togglePassword('loginPassword')">
+                            <i class="far fa-eye"></i>
+                        </span>
+                    </div>
+                    
+                    <div class="mb-6 flex justify-between items-center">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="rememberMe" class="form-checkbox text-blue-600 ml-2">
+                            <span class="text-gray-700">تذكرني</span>
+                        </label>
+                        <a href="#" class="text-blue-600 text-sm hover:underline" onclick="showResetPassword()">نسيت كلمة المرور؟</a>
+                    </div>
+                    
+                    <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition duration-300 flex items-center justify-center">
+                        تسجيل الدخول
+                        <div id="loginLoader" class="loader hidden"></div>
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-gray-700">ليس لديك حساب؟ <a href="LOGIN.html" class="text-blue-600 font-medium hover:underline">إنشاء حساب جديد</a></p>
+                </div>
+                
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">أو</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="py-2 px-4 bg-red-50 text-red-600 rounded-lg font-medium flex items-center justify-center hover:bg-red-100 transition duration-300" onclick="signInWithGoogle()">
+                        <i class="fab fa-google ml-2"></i>
+                        Google
+                    </button>
+                    <button class="py-2 px-4 bg-blue-50 text-blue-600 rounded-lg font-medium flex items-center justify-center hover:bg-blue-100 transition duration-300" onclick="signInWithFacebook()">
+                        <i class="fab fa-facebook-f ml-2"></i>
+                        Facebook
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة إعادة تعيين كلمة المرور -->
+    <div id="resetPasswordModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl w-11/12 md:w-1/2 lg:w-1/3 max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">إعادة تعيين كلمة المرور</h2>
+                    <button class="text-gray-500 hover:text-gray-700" onclick="closeModal('resetPasswordModal')">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <p class="text-gray-600 mb-6">أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة المرور</p>
+                
+                <form id="resetPasswordForm">
+                    <div class="mb-6">
+                        <label class="block text-gray-700 mb-2" for="resetEmail">البريد الإلكتروني</label>
+                        <input type="email" id="resetEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="example@example.com" required>
+                    </div>
+                    
+                    <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition duration-300 flex items-center justify-center">
+                        إرسال رابط التعيين
+                        <div id="resetLoader" class="loader hidden"></div>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة Firebase - استبدل هذه القيم بإعدادات مشروعك الخاص على Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGxomQ8hYdtU_LZrors1mSUV5CM_Jd3uc",
+            authDomain: "my-project-83ce2.firebaseapp.com",
+            projectId: "my-project-83ce2",
+            storageBucket: "my-project-83ce2.firebasestorage.app",
+            messagingSenderId: "492998720241",
+            appId: "1:492998720241:web:fc2cdc47d4715129d08750"
+        };
+        
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        
+        // إظهار/إخفاء كلمة المرور
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = passwordInput.nextElementSibling.querySelector('i');
+            
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.remove('fa-eye');
+                toggleIcon.classList.add('fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.remove('fa-eye-slash');
+                toggleIcon.classList.add('fa-eye');
+            }
+        }
+        
+        // عرض رسائل Toast
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            
+            setTimeout(() => {
+                toast.className = 'toast';
+            }, 3000);
+        }
+        
+        // إظهار/إخفاء Loader
+        function toggleLoader(buttonId, show) {
+            const loader = document.getElementById(buttonId);
+            if (show) {
+                loader.classList.remove('hidden');
+            } else {
+                loader.classList.add('hidden');
+            }
+        }
+        
+        // فتح وإغلاق النوافذ المنبثقة
+        function showResetPassword() {
+            document.getElementById('resetPasswordModal').classList.remove('hidden');
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+        
+        // تسجيل الدخول
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            toggleLoader('loginLoader', true);
+            
+            try {
+                // تسجيل الدخول باستخدام Firebase Authentication
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                showToast('تم تسجيل الدخول بنجاح!', 'success');
+                
+                // إعادة توجيه المستخدم إلى الصفحة الرئيسية بعد تسجيل الدخول
+                setTimeout(() => {
+                    window.location.href = 'ahmed.html';  // تم التعديل هنا
+                }, 2000);
+                
+            } catch (error) {
+                console.error('Error signing in:', error);
+                let errorMessage = 'حدث خطأ أثناء تسجيل الدخول';
+                
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'البريد الإلكتروني غير مسجل';
+                } else if (error.code === 'auth/wrong-password') {
+                    errorMessage = 'كلمة المرور غير صحيحة';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'البريد الإلكتروني غير صالح';
+                } else if (error.code === 'auth/too-many-requests') {
+                    errorMessage = 'تم إجراء العديد من المحاولات الفاشلة، يرجى المحاولة لاحقًا';
+                }
+                
+                showToast(errorMessage, 'error');
+            } finally {
+                toggleLoader('loginLoader', false);
+            }
+        });
+        
+        // إعادة تعيين كلمة المرور
+        document.getElementById('resetPasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('resetEmail').value;
+            
+            toggleLoader('resetLoader', true);
+            
+            try {
+                // إرسال رابط إعادة تعيين كلمة المرور
+                await auth.sendPasswordResetEmail(email);
+                
+                showToast('تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني', 'success');
+                closeModal('resetPasswordModal');
+                
+            } catch (error) {
+                console.error('Error resetting password:', error);
+                let errorMessage = 'حدث خطأ أثناء إرسال رابط التعيين';
+                
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'البريد الإلكتروني غير مسجل';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'البريد الإلكتروني غير صالح';
+                }
+                
+                showToast(errorMessage, 'error');
+            } finally {
+                toggleLoader('resetLoader', false);
+            }
+        });
+        
+        // الدخول باستخدام جوجل (وهمي للعرض)
+        function signInWithGoogle() {
+            showToast('تسجيل الدخول بجوجل غير متاح حاليًا', 'error');
+        }
+        
+        // الدخول باستخدام فيسبوك (وهمي للعرض)
+        function signInWithFacebook() {
+            showToast('تسجيل الدخول بفيسبوك غير متاح حاليًا', 'error');
+        }
+    </script>
+</body>
+</html>

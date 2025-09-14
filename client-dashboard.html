@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم العميل - صنايعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-100">
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="client-dashboard.html" class="text-blue-600 text-2xl font-bold">صنايعي</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4 space-x-reverse">
+                    <a href="client-dashboard.html" class="px-3 py-2 text-blue-600 font-medium">الرئيسية</a>
+                    <a href="client-services.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الخدمات</a>
+                    <a href="client-orders.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">طلباتي</a>
+                    <a href="client-profile.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الملف الشخصي</a>
+                </div>
+                
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <button id="logoutBtn" class="px-4 py-2 text-red-600 font-medium">تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوى الصفحة -->
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">مرحباً بك في لوحة تحكم العميل</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- بطاقات الخدمات -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <i class="fas fa-tools text-blue-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mr-3">استعراض الخدمات</h3>
+                </div>
+                <p class="text-gray-600 mb-4">اكتشف مجموعة واسعة من الخدمات المتاحة واختر ما يناسب احتياجاتك</p>
+                <a href="client-services.html" class="text-blue-600 font-medium hover:underline">استعرض الخدمات →</a>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="p-3 bg-green-100 rounded-full">
+                        <i class="fas fa-list-alt text-green-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mr-3">طلباتي</h3>
+                </div>
+                <p class="text-gray-600 mb-4">تابع حالة طلباتك السابقة وتواصل مع الصنايعية</p>
+                <a href="client-orders.html" class="text-blue-600 font-medium hover:underline">عرض الطلبات →</a>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="p-3 bg-purple-100 rounded-full">
+                        <i class="fas fa-user-circle text-purple-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mr-3">الملف الشخصي</h3>
+                </div>
+                <p class="text-gray-600 mb-4">ادخل معلوماتك الشخصية واعدادات الحساب</p>
+                <a href="client-profile.html" class="text-blue-600 font-medium hover:underline">تعديل الملف →</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGxomQ8hYdtU_LZrors1mSUV5CM_Jd3uc",
+            authDomain: "my-project-83ce2.firebaseapp.com",
+            projectId: "my-project-83ce2",
+            storageBucket: "my-project-83ce2.firebasestorage.app",
+            messagingSenderId: "492998720241",
+            appId: "1:492998720241:web:fc2cdc47d4715129d08750",
+            measurementId: "G-0K6W529MPQ"
+        };
+
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // التحقق من نوع المستخدم
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'LOGIN2.html';
+                return;
+            }
+
+            const userDoc = await db.collection('users').doc(user.uid).get();
+            
+            if (!userDoc.exists) {
+                await auth.signOut();
+                window.location.href = 'LOGIN2.html';
+                return;
+            }
+
+            const userData = userDoc.data();
+            
+            // إذا كان المستخدم ليس عميلاً، توجيهه للواجهة المناسبة
+            if (userData.userType !== 'client') {
+                if (userData.userType === 'worker') {
+                    window.location.href = 'worker-dashboard.html';
+                } else {
+                    await auth.signOut();
+                    window.location.href = 'LOGIN2.html';
+                }
+            }
+        });
+
+        // تسجيل الخروج
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await auth.signOut();
+                window.location.href = 'LOGIN2.html';
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        });
+    </script>
+</body>
+</html>

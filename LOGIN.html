@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل حساب جديد - صنايعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #f8fafc;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before {
+            content: "صنايعي";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30vw;
+            font-weight: 800;
+            color: rgba(59, 130, 246, 0.03);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .form-section {
+            display: none;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .form-section.active {
+            display: block;
+        }
+        .service-tab {
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .service-tab.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .password-toggle {
+            cursor: pointer;
+            margin-right: -35px;
+            z-index: 10;
+            margin-top: 12px;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .toast.success {
+            background-color: #10B981;
+            opacity: 1;
+        }
+        .toast.error {
+            background-color: #EF4444;
+            opacity: 1;
+        }
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #3b82f6;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .location-btn {
+            margin-top: 8px;
+            padding: 6px 12px;
+            background-color: #3b82f6;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            font-size: 14px;
+        }
+        .location-btn:hover {
+            background-color: #2563eb;
+        }
+        .success-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .success-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex items-center justify-center py-8">
+    <div id="toast" class="toast"></div>
+    
+    <!-- نافذة النجاح -->
+    <div id="successModal" class="success-modal">
+        <div class="success-content">
+            <div class="mb-4">
+                <i class="fas fa-check-circle text-green-500 text-5xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-800 mb-2">تم إنشاء الحساب بنجاح!</h3>
+            <p class="text-gray-600 mb-6">سيتم تحويلك إلى الصفحة الرئيسية خلال <span id="countdown">5</span> ثوانٍ</p>
+            <button id="goHomeBtn" class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                الانتقال الآن
+            </button>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-xl shadow-lg w-11/12 md:w-3/4 lg:w-2/3 xl:w-1/2 overflow-hidden card-hover">
+        <div class="md:flex">
+            <div class="hidden md:block md:w-2/5 bg-gradient-to-b from-blue-600 to-blue-700 p-8 text-white">
+                <div class="flex flex-col h-full justify-center">
+                    <h1 class="text-3xl font-bold mb-6">انضم إلى صنايعي</h1>
+                    <p class="mb-4 flex items-center">
+                        <i class="fas fa-check-circle ml-2 text-blue-200"></i>
+                        <span>تواصل مع أفضل الصنايعية في منطقتك</span>
+                    </p>
+                    <p class="mb-4 flex items-center">
+                        <i class="fas fa-check-circle ml-2 text-blue-200"></i>
+                        <span>احصل على خدمات منزلية بجودة عالية</span>
+                    </p>
+                    <p class="mb-4 flex items-center">
+                        <i class="fas fa-check-circle ml-2 text-blue-200"></i>
+                        <span>دفع آمن وضمان للخدمة</span>
+                    </p>
+                    <div class="mt-8">
+                        <p class="text-blue-200">هل لديك حساب بالفعل؟</p>
+                        <a href="LOGIN2.html" class="inline-block mt-2 px-4 py-2 bg-white text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition duration-300">تسجيل الدخول</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="w-full md:w-3/5 p-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800">إنشاء حساب جديد</h2>
+                    <p class="text-gray-600">اختر نوع الحساب الذي تريد إنشاءه</p>
+                </div>
+                
+                <div class="flex mb-6 bg-gray-100 p-1 rounded-lg">
+                    <button class="service-tab active w-1/2 py-2 rounded-lg" onclick="switchForm('client')">
+                        <i class="fas fa-user ml-2"></i>عميل
+                    </button>
+                    <button class="service-tab w-1/2 py-2 rounded-lg" onclick="switchForm('worker')">
+                        <i class="fas fa-tools ml-2"></i>صنايعي
+                    </button>
+                </div>
+                
+                <form id="clientForm" class="form-section active">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="clientName">الاسم الكامل</label>
+                        <input type="text" id="clientName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أدخل اسمك بالكامل" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="clientEmail">البريد الإلكتروني</label>
+                        <input type="email" id="clientEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="example@example.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="clientPhone">رقم الهاتف</label>
+                        <input type="tel" id="clientPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="05XXXXXXXX" required>
+                    </div>
+                    <div class="mb-4 relative">
+                        <label class="block text-gray-700 mb-2" for="clientPassword">كلمة المرور</label>
+                        <input type="password" id="clientPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أدخل كلمة مرور قوية" minlength="6" required>
+                        <span class="password-toggle absolute left-3" onclick="togglePassword('clientPassword')">
+                            <i class="far fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="mb-6 relative">
+                        <label class="block text-gray-700 mb-2" for="clientConfirmPassword">تأكيد كلمة المرور</label>
+                        <input type="password" id="clientConfirmPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أعد إدخال كلمة المرور" minlength="6" required>
+                        <span class="password-toggle absolute left-3" onclick="togglePassword('clientConfirmPassword')">
+                            <i class="far fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="mb-6">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="clientTerms" class="form-checkbox text-blue-600 ml-2" required>
+                            <span class="text-gray-700">أوافق على <a href="#" class="text-blue-600 hover:underline">شروط الخدمة</a> و<a href="#" class="text-blue-600 hover:underline">سياسة الخصوصية</a></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition duration-300 flex items-center justify-center">
+                        إنشاء حساب
+                        <div id="clientLoader" class="loader hidden"></div>
+                    </button>
+                </form>
+                
+                <form id="workerForm" class="form-section">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerName">الاسم الكامل</label>
+                        <input type="text" id="workerName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أدخل اسمك بالكامل" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerEmail">البريد الإلكتروني</label>
+                        <input type="email" id="workerEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="example@example.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerPhone">رقم الهاتف</label>
+                        <input type="tel" id="workerPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="05XXXXXXXX" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerSpecialty">التخصص</label>
+                        <select id="workerSpecialty" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                            <option value="">اختر التخصص</option>
+                            <option value="plumbing">سباكة</option>
+                            <option value="electrical">كهرباء</option>
+                            <option value="carpentry">نجارة</option>
+                            <option value="ac">تكييف وتبريد</option>
+                            <option value="painting">نقاشة</option>
+                            <option value="other">تخصص آخر</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerExperience">سنوات الخبرة</label>
+                        <input type="number" id="workerExperience" min="0" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="عدد سنوات الخبرة" required>
+                    </div>
+                    
+                    <!-- تحديد الدولة -->
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerCountry">الدولة</label>
+                        <div class="flex gap-2">
+                            <select id="workerCountry" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                                <option value="">اختر الدولة</option>
+                                <option value="السعودية">المملكة العربية السعودية</option>
+                                <option value="مصر">جمهورية مصر العربية</option>
+                                <option value="الإمارات">الإمارات العربية المتحدة</option>
+                                <option value="الكويت">دولة الكويت</option>
+                                <option value="قطر">دولة قطر</option>
+                                <option value="عمان">سلطنة عمان</option>
+                                <option value="البحرين">مملكة البحرين</option>
+                                <option value="الأردن">المملكة الأردنية الهاشمية</option>
+                                <option value="العراق">جمهورية العراق</option>
+                                <option value="الجزائر">الجمهورية الجزائرية</option>
+                                <option value="المغرب">المملكة المغربية</option>
+                                <option value="تونس">الجمهورية التونسية</option>
+                                <option value="لبنان">الجمهورية اللبنانية</option>
+                                <option value="سوريا">الجمهورية العربية السورية</option>
+                                <option value="فلسطين">دولة فلسطين</option>
+                                <option value="اليمن">الجمهورية اليمنية</option>
+                                <option value="السودان">جمهورية السودان</option>
+                                <option value="ليبيا">دولة ليبيا</option>
+                            </select>
+                            <button type="button" id="detectCountryBtn" class="location-btn">
+                                <i class="fas fa-location-arrow ml-1"></i>
+                                تحديد الموقع
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- تحديد المحافظة -->
+                    <div class="mb-4">
+                        <label class="block text-gray-700 mb-2" for="workerCity">المحافظة</label>
+                        <select id="workerCity" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" disabled required>
+                            <option value="">اختر المحافظة</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-4 relative">
+                        <label class="block text-gray-700 mb-2" for="workerPassword">كلمة المرور</label>
+                        <input type="password" id="workerPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أدخل كلمة مرور قوية" minlength="6" required>
+                        <span class="password-toggle absolute left-3" onclick="togglePassword('workerPassword')">
+                            <i class="far fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="mb-6 relative">
+                        <label class="block text-gray-700 mb-2" for="workerConfirmPassword">تأكيد كلمة المرور</label>
+                        <input type="password" id="workerConfirmPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="أعد إدخال كلمة المرور" minlength="6" required>
+                        <span class="password-toggle absolute left-3" onclick="togglePassword('workerConfirmPassword')">
+                            <i class="far fa-eye"></i>
+                        </span>
+                    </div>
+                    <div class="mb-6">
+                        <label class="flex items-center">
+                            <input type="checkbox" id="workerTerms" class="form-checkbox text-blue-600 ml-2" required>
+                            <span class="text-gray-700">أوافق على <a href="#" class="text-blue-600 hover:underline">شروط الخدمة</a> و<a href="#" class="text-blue-600 hover:underline">سياسة الخصوصية</a></span>
+                        </label>
+                    </div>
+                    <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition duration-300 flex items-center justify-center">
+                        إنشاء حساب
+                        <div id="workerLoader" class="loader hidden"></div>
+                    </button>
+                </form>
+                
+                <div class="mt-6 text-center">
+                    <p class="text-gray-700">
+                        لديك حساب بالفعل؟ 
+                        <a href="LOGIN2.html" class="text-blue-600 font-medium hover:underline">تسجيل الدخول</a>
+                    </p>
+                </div>
+                
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">أو</span>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <button class="py-2 px-4 bg-red-50 text-red-600 rounded-lg font-medium flex items-center justify-center hover:bg-red-100 transition duration-300" onclick="signInWithGoogle()">
+                        <i class="fab fa-google ml-2"></i>
+                        Google
+                    </button>
+                    <button class="py-2 px-4 bg-blue-50 text-blue-600 rounded-lg font-medium flex items-center justify-center hover:bg-blue-100 transition duration-300" onclick="signInWithFacebook()">
+                        <i class="fab fa-facebook-f ml-2"></i>
+                        Facebook
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGxomQ8hYdtU_LZrors1mSUV5CM_Jd3uc",
+            authDomain: "my-project-83ce2.firebaseapp.com",
+            projectId: "my-project-83ce2",
+            storageBucket: "my-project-83ce2.firebasestorage.app",
+            messagingSenderId: "492998720241",
+            appId: "1:492998720241:web:fc2cdc47d4715129d08750",
+            measurementId: "G-0K6W529MPQ"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const citiesByCountry = {
+            'السعودية': ['الرياض', 'جدة', 'مكة', 'المدينة المنورة', 'الدمام', 'الخبر', 'الظهران', 'الطائف', 'تبوك', 'أبها', 'حائل', 'بريدة'],
+            'مصر': ['القاهرة', 'الإسكندرية', 'الجيزة', 'شبرا الخيمة', 'بورسعيد', 'السويس', 'المحلة الكبرى', 'الأقصر', 'أسوان', 'طنطا', 'دمياط', 'المنصورة'],
+            'الإمارات': ['أبو ظبي', 'دبي', 'الشارقة', 'عجمان', 'أم القيوين', 'رأس الخيمة', 'الفجيرة'],
+            'الكويت': ['الكويت', 'حولي', 'الفروانية', 'الأحمدي', 'الجهراء', 'مبارك الكبير'],
+            'قطر': ['الدوحة', 'الريان', 'أم صلال', 'الخور', 'الوكرة', 'الشمَّال'],
+            'عمان': ['مسقط', 'صلالة', 'صحار', 'نزوى', 'صور', 'البريمي'],
+            'البحرين': ['المنامة', 'المحرق', 'الرفاع', 'مدينة حمد', 'عيسى', 'الدرة'],
+            'الأردن': ['عمان', 'الزرقاء', 'إربد', 'العقبة', 'الكرك', 'المفرق'],
+            'العراق': ['بغداد', 'البصرة', 'الموصل', 'أربيل', 'السليمانية', 'كربلاء'],
+            'الجزائر': ['الجزائر', 'وهران', 'قسنطينة', 'عنابة', 'باتنة', 'بليدا'],
+            'المغرب': ['الرباط', 'الدار البيضاء', 'فاس', 'مراكش', 'طنجة', 'مكناس'],
+            'تونس': ['تونس', 'صفاقس', 'سوسة', 'قابس', 'بنزرت', 'القيروان'],
+            'لبنان': ['بيروت', 'طرابلس', 'صيدا', 'صور', 'جبيل', 'زحلة'],
+            'سوريا': ['دمشق', 'حلب', 'حمص', 'اللاذقية', 'حماة', 'دير الزور'],
+            'فلسطين': ['القدس', 'غزة', 'رام الله', 'نابلس', 'الخليل', 'بيت لحم'],
+            'اليمن': ['صنعاء', 'عدن', 'تعز', 'الحديدة', 'إب', 'مأرب'],
+            'السودان': ['الخرطوم', 'أم درمان', 'بورتسودان', 'ود مدني', 'الأبيض', 'نيالا'],
+            'ليبيا': ['طرابلس', 'بنغازي', 'مصراتة', 'الزاوية', 'سبها', 'طبرق']
+        };
+
+        let countdownInterval;
+        let currentUserType = null;
+
+        function switchForm(type) {
+            document.querySelectorAll('.service-tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+
+            document.querySelector(`.service-tab:nth-child(${type === 'client' ? 1 : 2})`).classList.add('active');
+            document.getElementById(`${type}Form`).classList.add('active');
+        }
+
+        function togglePassword(inputId) {
+            const passwordInput = document.getElementById(inputId);
+            const toggleIcon = passwordInput.nextElementSibling.querySelector('i');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleIcon.classList.replace('fa-eye', 'fa-eye-slash');
+            } else {
+                passwordInput.type = 'password';
+                toggleIcon.classList.replace('fa-eye-slash', 'fa-eye');
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+
+        function toggleLoader(formType, show) {
+            const loader = document.getElementById(`${formType}Loader`);
+            loader.classList.toggle('hidden', !show);
+        }
+
+        function showSuccessModal(userType) {
+            currentUserType = userType;
+            const modal = document.getElementById('successModal');
+            modal.style.display = 'flex';
+            let count = 5;
+            const countdownElement = document.getElementById('countdown');
+            countdownElement.textContent = count;
+
+            clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                count--;
+                countdownElement.textContent = count;
+                if (count <= 0) {
+                    clearInterval(countdownInterval);
+                    redirectUser(userType);
+                }
+            }, 1000);
+        }
+
+        function redirectUser(userType) {
+            if (userType === 'client') {
+                window.location.href = 'clientDashboard.html';
+            } else {
+                window.location.href = 'workerDashboard.html';
+            }
+        }
+
+        document.getElementById('goHomeBtn').addEventListener('click', function() {
+            clearInterval(countdownInterval);
+            redirectUser(currentUserType);
+        });
+
+        // تحديث المحافظات حسب الدولة
+        document.getElementById('workerCountry').addEventListener('change', function() {
+            const country = this.value;
+            const citySelect = document.getElementById('workerCity');
+            citySelect.innerHTML = '<option value="">اختر المحافظة</option>';
+            citySelect.disabled = !(country && citiesByCountry[country]);
+            if (country && citiesByCountry[country]) {
+                citiesByCountry[country].forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = city;
+                    option.textContent = city;
+                    citySelect.appendChild(option);
+                });
+            }
+        });
+
+        document.getElementById('detectCountryBtn').addEventListener('click', function() {
+            if (!navigator.geolocation) return showToast('متصفحك لا يدعم تحديد الموقع', 'error');
+            this.innerHTML = '<i class="fas fa-spinner fa-spin ml-1"></i> جاري التحديد';
+            this.disabled = true;
+
+            navigator.geolocation.getCurrentPosition(
+                function(position) {
+                    fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${position.coords.latitude}&lon=${position.coords.longitude}&accept-language=ar`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data?.address) {
+                            const countrySelect = document.getElementById('workerCountry');
+                            for (let i = 0; i < countrySelect.options.length; i++) {
+                                if (countrySelect.options[i].text.includes(data.address.country)) {
+                                    countrySelect.value = countrySelect.options[i].value;
+                                    countrySelect.dispatchEvent(new Event('change'));
+                                    break;
+                                }
+                            }
+                            if (data.address.city) {
+                                const citySelect = document.getElementById('workerCity');
+                                for (let i = 0; i < citySelect.options.length; i++) {
+                                    if (citySelect.options[i].text === data.address.city) {
+                                        citySelect.value = data.address.city;
+                                        break;
+                                    }
+                                }
+                            }
+                            showToast('تم تحديد موقعك بنجاح', 'success');
+                        } else showToast('لم يتم العثور على الموقع', 'error');
+                    })
+                    .catch(err => showToast('خطأ في تحديد الموقع', 'error'))
+                    .finally(() => {
+                        document.getElementById('detectCountryBtn').innerHTML = '<i class="fas fa-location-arrow ml-1"></i> تحديد الموقع';
+                        document.getElementById('detectCountryBtn').disabled = false;
+                    });
+                },
+                function(error) {
+                    let msg = 'تعذر تحديد موقعك';
+                    if (error.code === error.PERMISSION_DENIED) msg = 'تم رفض طلب تحديد الموقع';
+                    else if (error.code === error.POSITION_UNAVAILABLE) msg = 'معلومات الموقع غير متاحة';
+                    else if (error.code === error.TIMEOUT) msg = 'انتهت مهلة طلب الموقع';
+                    showToast(msg, 'error');
+                    document.getElementById('detectCountryBtn').innerHTML = '<i class="fas fa-location-arrow ml-1"></i> تحديد الموقع';
+                    document.getElementById('detectCountryBtn').disabled = false;
+                },
+                { timeout: 10000 }
+            );
+        });
+
+        async function handleSignUp(formType) {
+            const isClient = formType === 'client';
+            const name = document.getElementById(`${formType}Name`).value;
+            const email = document.getElementById(`${formType}Email`).value;
+            const phone = document.getElementById(`${formType}Phone`).value;
+            const password = document.getElementById(`${formType}Password`).value;
+            const confirmPassword = document.getElementById(`${formType}ConfirmPassword`).value;
+            const terms = document.getElementById(`${formType}Terms`).checked;
+
+            if (!terms) return showToast('يجب الموافقة على الشروط والأحكام', 'error');
+            if (password !== confirmPassword) return showToast('كلمات المرور غير متطابقة', 'error');
+
+            if (!isClient) {
+                const specialty = document.getElementById('workerSpecialty').value;
+                const experience = document.getElementById('workerExperience').value;
+                const country = document.getElementById('workerCountry').value;
+                const city = document.getElementById('workerCity').value;
+                
+                if (!specialty) return showToast('يجب اختيار التخصص', 'error');
+                if (!experience || experience < 0) return showToast('يجب إدخال سنوات الخبرة', 'error');
+                if (!country) return showToast('يجب اختيار الدولة', 'error');
+                if (!city) return showToast('يجب اختيار المحافظة', 'error');
+            }
+
+            toggleLoader(formType, true);
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+
+                const userData = {
+                    name, 
+                    email, 
+                    phone, 
+                    userType: isClient ? 'client' : 'worker',
+                    createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (!isClient) {
+                    userData.specialty = document.getElementById('workerSpecialty').value;
+                    userData.experience = parseInt(document.getElementById('workerExperience').value);
+                    userData.country = document.getElementById('workerCountry').value;
+                    userData.city = document.getElementById('workerCity').value;
+                    userData.rating = 0;
+                    userData.jobsCompleted = 0;
+                    userData.available = true;
+                }
+
+                // حفظ بيانات المستخدم في مجموعة users
+                await db.collection('users').doc(user.uid).set(userData);
+                
+                // إذا كان صنايعي، نضيفه إلى مجموعة workers ومجموعة التخصص
+                if (!isClient) {
+                    const workerData = {
+                        uid: user.uid,
+                        name,
+                        email,
+                        phone,
+                        specialty: userData.specialty,
+                        experience: userData.experience,
+                        country: userData.country,
+                        city: userData.city,
+                        rating: 0,
+                        jobsCompleted: 0,
+                        available: true,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    };
+                    
+                    // إضافة إلى مجموعة workers العامة
+                    await db.collection('workers').doc(user.uid).set(workerData);
+                    
+                    // إضافة إلى مجموعة التخصص المحدد (مثل plumbing_workers)
+                    await db.collection(`${userData.specialty}_workers`).doc(user.uid).set(workerData);
+                }
+
+                showSuccessModal(isClient ? 'client' : 'worker');
+            } catch (error) {
+                console.error('Error creating user:', error);
+                let msg = 'حدث خطأ أثناء إنشاء الحساب';
+                if (error.code === 'auth/email-already-in-use') msg = 'البريد الإلكتروني مستخدم بالفعل';
+                else if (error.code === 'auth/weak-password') msg = 'كلمة المرور ضعيفة جدًا';
+                else if (error.code === 'auth/invalid-email') msg = 'البريد الإلكتروني غير صالح';
+                showToast(msg, 'error');
+            } finally {
+                toggleLoader(formType, false);
+            }
+        }
+
+        document.getElementById('clientForm').addEventListener('submit', e => { e.preventDefault(); handleSignUp('client'); });
+        document.getElementById('workerForm').addEventListener('submit', e => { e.preventDefault(); handleSignUp('worker'); });
+
+        function signInWithGoogle() { showToast('تسجيل الدخول بجوجل غير متاح حاليًا', 'error'); }
+        function signInWithFacebook() { showToast('تسجيل الدخول بفيسبوك غير متاح حاليًا', 'error'); }
+    </script>
+</body>
+</html>

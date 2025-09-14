@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الخدمات - صنايعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- إضافة Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        .hero-pattern {
+            background: linear-gradient(rgba(59, 130, 246, 0.9), rgba(59, 130, 246, 0.8)), url('https://images.unsplash.com/photo-1556911220-e15b29be8c8f?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .service-card {
+            transition: all 0.3s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .category-btn {
+            transition: all 0.3s ease;
+        }
+        .category-btn.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .search-container {
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        .filter-section {
+            transition: all 0.3s ease;
+        }
+        .price-range {
+            -webkit-appearance: none;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 5px;
+        }
+        .price-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #3b82f6;
+            cursor: pointer;
+        }
+        .location-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .location-modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        .permission-dialog {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1010;
+            justify-content: center;
+            align-items: center;
+        }
+        .permission-dialog-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background-color: white;
+            min-width: 160px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 1;
+            border-radius: 8px;
+            padding: 0.5rem 0;
+        }
+        .user-dropdown a {
+            display: block;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            color: #4B5563;
+        }
+        .user-dropdown a:hover {
+            background-color: #F3F4F6;
+        }
+        .user-menu:hover .user-dropdown {
+            display: block;
+        }
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 20px;
+            border-radius: 5px;
+            color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .toast.success {
+            background-color: #10B981;
+            opacity: 1;
+        }
+        .toast.error {
+            background-color: #EF4444;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- إضافة عنصر Toast للإشعارات -->
+    <div id="toast" class="toast"></div>
+    
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="ahmed.html" class="text-blue-600 text-2xl font-bold">صنايعي</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4 space-x-reverse">
+                    <a href="ahmed.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الرئيسية</a>
+                    <a href="how-it-works.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">كيف تعمل الخدمة</a>
+                    <a href="services.html" class="px-3 py-2 text-blue-600 font-medium">الخدمات</a>
+                    <a href="#" class="px-3 py-2 text-gray-700 hover:text-blue-600">الصنايعية المعتمدين</a>
+                    <a href="#" class="px-3 py-2 text-gray-700 hover:text-blue-600">اتصل بنا</a>
+                </div>
+                
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <!-- زر تحديد الموقع -->
+                    <button id="locationBtn" class="flex items-center px-3 py-2 text-gray-700 hover:text-blue-600">
+                        <i class="fas fa-map-marker-alt ml-2"></i>
+                        <span id="currentLocation">تحديد الموقع</span>
+                    </button>
+                    
+                    <!-- عناصر تسجيل الدخول (تظهر عندما لا يكون المستخدم مسجلاً) -->
+                    <div id="guestButtons">
+                        <a href="login2.html" class="px-4 py-2 text-blue-600 font-medium">تسجيل الدخول</a>
+                        <a href="register.html">
+                            <button class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                                إنشاء حساب
+                            </button>
+                        </a>
+                    </div>
+                    
+                   <!-- معلومات المستخدم (تظهر عندما يكون مسجلاً) -->
+<div id="userProfile" class="user-menu relative hidden">
+  <button class="flex items-center space-x-2 space-x-reverse" id="userBtn">
+    <img id="userAvatar"
+         src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&auto=format&fit=crop&w=1160&q=80"
+         alt="صورة المستخدم" class="w-8 h-8 rounded-full">
+    <span class="text-gray-700" id="userName"></span>
+    <i class="fas fa-chevron-down text-gray-500"></i>
+  </button>
+  <div class="user-dropdown">
+    <a href="profile.html" id="profileLink"><i class="fas fa-user ml-2"></i> الملف الشخصي</a>
+    <a href="my-orders.html"><i class="fas fa-list-alt ml-2"></i> طلباتي</a>
+    <a href="settings.html"><i class="fas fa-cog ml-2"></i> الإعدادات</a>
+    <hr class="my-2">
+    <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt ml-2"></i> تسجيل الخروج</a>
+  </div>
+</div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- باقي المحتوى يبقى كما هو -->
+    <!-- قسم البطل -->
+    <section class="hero-pattern py-20 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-6">خدمات صنايعي المتكاملة</h1>
+            <p class="text-xl mb-10 max-w-3xl mx-auto">اكتشف مجموعة واسعة من الخدمات المنزلية المقدمة بأعلى جودة وبأسعار تنافسية</p>
+            
+            <!-- شريط البحث -->
+            <div class="bg-white rounded-full p-2 search-container max-w-2xl mx-auto">
+                <div class="flex items-center">
+                    <input type="text" id="searchInput" placeholder="ابحث عن الخدمة التي تحتاجها..." class="w-full px-6 py-3 rounded-full focus:outline-none text-gray-800">
+                    <button class="bg-blue-600 text-white rounded-full p-3 w-12 h-12 flex items-center justify-center">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- محتوى الصفحة -->
+    <div class="container mx-auto px-4 py-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <!-- الشريط الجانبي للتصفية -->
+            <div class="lg:w-1/4">
+                <div class="bg-white rounded-xl shadow-md p-6 filter-section">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">تصفية النتائج</h2>
+                    
+                    <!-- الموقع -->
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-gray-700 mb-3">الموقع</h3>
+                        <div class="flex items-center mb-3">
+                            <i class="fas fa-map-marker-alt text-blue-600 ml-2"></i>
+                            <span id="filterLocation" class="text-gray-600">جميع المناطق</span>
+                        </div>
+                        <button id="changeLocationBtn" class="w-full bg-gray-100 text-gray-700 py-2 rounded-lg font-medium hover:bg-gray-200">
+                            تغيير الموقع
+                        </button>
+                    </div>
+                    
+                    <!-- التصنيفات -->
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-gray-700 mb-3">التصنيفات</h3>
+                        <div class="space-y-2">
+                            <button class="category-btn active w-full text-right py-2 px-4 rounded-lg" data-category="all">
+                                جميع الخدمات
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="plumbing">
+                                سباكة
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="electrical">
+                                كهرباء
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="carpentry">
+                                نجارة
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="ac">
+                                تكييف وتبريد
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="painting">
+                                نقاشة ودهانات
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="cleaning">
+                                نظافة وصيانة
+                            </button>
+                            <button class="category-btn w-full text-right py-2 px-4 rounded-lg" data-category="other">
+                                خدمات أخرى
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- نطاق السعر -->
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-gray-700 mb-3">نطاق السعر (ريال)</h3>
+                        <input type="range" min="50" max="1000" value="500" class="price-range w-full mb-4" id="priceRange">
+                        <div class="flex justify-between text-gray-600">
+                            <span>50</span>
+                            <span id="priceValue">500</span>
+                            <span>1000</span>
+                        </div>
+                    </div>
+                    
+                    <!-- التقييم -->
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-gray-700 mb-3">مستوى التقييم</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-blue-600 ml-2" data-rating="5">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                </div>
+                                <span class="text-gray-600">5 نجوم</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-blue-600 ml-2" data-rating="4">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="far fa-star text-yellow-400"></i>
+                                </div>
+                                <span class="text-gray-600">4 نجوم فأعلى</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-blue-600 ml-2" data-rating="3">
+                                <div class="flex mr-2">
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="fas fa-star text-yellow-400"></i>
+                                    <i class="far fa-star text-yellow-400"></i>
+                                    <i class="far fa-star text-yellow-400"></i>
+                                </div>
+                                <span class="text-gray-600">3 نجوم فأعلى</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- وقت الاستجابة -->
+                    <div>
+                        <h3 class="font-semibold text-gray-700 mb-3">وقت الاستجابة</h3>
+                        <div class="space-y-2">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-blue-600 ml-2" data-response="1">
+                                <span class="text-gray-600">أقل من ساعة</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-blue-600 ml-2" data-response="3">
+                                <span class="text-gray-600">أقل من 3 ساعات</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="form-checkbox text-blue-600 ml-2" data-response="24">
+                                <span class="text-gray-600">خلال 24 ساعة</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- إعلان أو دعوة -->
+                <div class="bg-blue-600 text-white rounded-xl p-6 mt-6">
+                    <h3 class="font-bold text-lg mb-3">هل أنت صنايعي محترف؟</h3>
+                    <p class="mb-4">انضم إلى منصتنا وابدأ في تقديم خدماتك للعملاء الآن</p>
+                    <button class="w-full bg-white text-blue-600 py-2 rounded-lg font-medium hover:bg-blue-100">
+                        انضم كصنايعي
+                    </button>
+                </div>
+            </div>
+            
+            <!-- قائمة الخدمات -->
+            <div class="lg:w-3/4">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">جميع الخدمات</h2>
+                    <div class="flex items-center space-x-2">
+                        <span class="text-gray-600">ترتيب حسب:</span>
+                        <select class="border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" id="sortSelect">
+                            <option value="popular">الأكثر شيوعاً</option>
+                            <option value="rating">الأعلى تقييماً</option>
+                            <option value="price-low">الأقل سعراً</option>
+                            <option value="price-high">الأعلى سعراً</option>
+                            <option value="distance">الأقرب مسافة</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="servicesContainer">
+                    <!-- سيتم إضافة الخدمات ديناميكياً -->
+                    <div class="text-center py-10" id="loadingIndicator">
+                        <i class="fas fa-spinner fa-spin text-blue-600 text-3xl mb-3"></i>
+                        <p class="text-gray-600">جاري تحميل الخدمات...</p>
+                    </div>
+                </div>
+                
+                <!-- ترقيم الصفحات -->
+                <div class="flex justify-center mt-12 hidden" id="pagination">
+                    <nav class="flex items-center space-x-2">
+                        <a href="#" class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-blue-100">&laquo;</a>
+                        <a href="#" class="px-3 py-1 rounded border border-blue-600 bg-blue-600 text-white">1</a>
+                        <a href="#" class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-blue-100">2</a>
+                        <a href="#" class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-blue-100">3</a>
+                        <a href="#" class="px-3 py-1 rounded border border-gray-300 text-gray-600 hover:bg-blue-100">&raquo;</a>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- قسم الأسئلة الشائعة -->
+    <section class="bg-gray-100 py-16 mt-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">أسئلة شائعة حول الخدمات</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                <div class="bg-white rounded-xl p-6 shadow-md">
+                    <h3 class="font-semibold text-lg text-gray-800 mb-2">كيف أطلب خدمة؟</h3>
+                    <p class="text-gray-600">يمكنك اختيار الخدمة المطلوبة، ثم اختيار الصنايعي المناسب، وتحديد الموعد والموقع، والدفع إلكترونياً أو عند الاستلام.</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-md">
+                    <h3 class="font-semibold text-lg text-gray-800 mb-2">هل الأسعار ثابتة أم متغيرة?</h3>
+                    <p class="text-gray-600">الأسعار المذكورة هي أسعار تقديرية للكشف الأولي. قد تتغير حسب طبيعة العمل وحجمه، وسيتم الاتفاق على السعر النهائي مع الصنايعي.</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-md">
+                    <h3 class="font-semibold text-lg text-gray-800 mb-2">ماذا إذا لم أكن راضياً عن الخدمة؟</h3>
+                    <p class="text-gray-600">نضمن لك رضا تام عن الخدمة. في حال عدم الرضا، يمكنك التواصل مع خدمة العملاء خلال 24 ساعة وسنقوم بحل المشكلة.</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 shadow-md">
+                    <h3 class="font-semibold text-lg text-gray-800 mb-2">هل الخدمات تشمل الضمان؟</h3>
+                    <p class="text-gray-600">نعم، معظم الخدمات تشمل ضماناً يتراوح بين 30 إلى 90 يوماً حسب نوع الخدمة، وسيتم توضيح مدة الضمان قبل تأكيد الطلب.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- التذييل -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">صنايعي</h3>
+                    <p class="text-gray-400">
+                        منصة تواصل بين العملاء والصنايعية المحترفين لتقديم خدمات منزلية بجودة عالية وسرعة.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">روابط سريعة</h3>
+                    <ul class="space-y-2">
+                        <li><a href="ahmed.html" class="text-gray-400 hover:text-white">الرئيسية</a></li>
+                        <li><a href="how-it-works.html" class="text-gray-400 hover:text-white">كيف تعمل الخدمة</a></li>
+                        <li><a href="services.html" class="text-gray-400 hover:text-white">الخدمات</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">الخدمات</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">سباكة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">كهرباء</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">نجارة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">تكييف وتبريد</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">تواصل معنا</h3>
+                    <div class="flex space-x-4 space-x-reverse mb-4">
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                    <p class="text-gray-400">
+                        <i class="fas fa-envelope ml-2"></i>
+                        info@sanaei.com
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2023 صنايعي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة اختيار الموقع -->
+    <div id="locationModal" class="location-modal">
+        <div class="location-modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">اختر موقعك</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="mb-6">
+                <button id="detectLocationBtn" class="w-full bg-blue-600 text-white py-3 rounded-lg font-medium hover:bg-blue-700 mb-4">
+                    <i class="fas fa-location-arrow ml-2"></i>
+                    تحديد الموقع تلقائياً
+                </button>
+                
+                <p class="text-center text-gray-600 mb-4">أو</p>
+                
+                <div>
+                    <label class="block text-gray-700 mb-2">اختر منطقة يدوياً:</label>
+                    <select id="regionsSelect" class="w-full border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="">اختر منطقة</option>
+                        <option value="الرياض">الرياض</option>
+                        <option value="جدة">جدة</option>
+                        <option value="مكة">مكة</option>
+                        <option value="المدينة">المدينة المنورة</option>
+                        <option value="الدمام">الدمام</option>
+                        <option value="الخبر">الخبر</option>
+                        <option value="الظهران">الظهران</option>
+                        <option value="الطائف">الطائف</option>
+                        <option value="تبوك">تبوك</option>
+                        <option value="أبها">أبها</option>
+                        <option value="حائل">حائل</option>
+                        <option value="بريدة">بريدة</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="flex justify-end">
+                <button id="saveLocationBtn" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                    حفظ الموقع
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة طلب الإذن -->
+    <div id="permissionDialog" class="permission-dialog">
+        <div class="permission-dialog-content">
+            <div class="mb-6">
+                <i class="fas fa-map-marker-alt text-blue-600 text-4xl mb-4"></i>
+                <h3 class="text-xl font-bold text-gray-800 mb-2">تحديد الموقع الجغرافي</h3>
+                <p class="text-gray-600 mb-4">
+                    نود تحديد موقعك الجغرافي لتقديم أفضل الخدمات من الصنايعية القريبين منك. 
+                    هذا سيساعدنا في توفير وقت ومال وتجربة خدمة أفضل.
+                </p>
+                <p class="text-gray-500 text-sm">
+                    نحن نحترم خصوصيتك. لن يتم مشاركة موقعك مع أي أطراف أخرى وسيستخدم فقط لتحسين تجربتك في استخدام المنصة.
+                </p>
+            </div>
+            
+            <div class="flex justify-center space-x-4">
+                <button id="denyLocation" class="px-6 py-2 bg-gray-200 text-gray-800 rounded-lg font-medium hover:bg-gray-300">
+                    رفض
+                </button>
+                <button id="allowLocation" class="px-6 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                    موافقة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تهيئة Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGxomQ8hYdtU_LZrors1mSUV5CM_Jd3uc",
+            authDomain: "my-project-83ce2.firebaseapp.com",
+            projectId: "my-project-83ce2",
+            storageBucket: "my-project-83ce2.firebasestorage.app",
+            messagingSenderId: "492998720241",
+            appId: "1:492998720241:web:fc2cdc47d4715129d08750",
+            measurementId: "G-0K6W529MPQ"
+        };
+        
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        
+        // عناصر DOM
+        const servicesContainer = document.getElementById('servicesContainer');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const priceRange = document.getElementById('priceRange');
+        const priceValue = document.getElementById('priceValue');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        const categoryButtons = document.querySelectorAll('.category-btn');
+        const ratingCheckboxes = document.querySelectorAll('input[data-rating]');
+        const responseCheckboxes = document.querySelectorAll('input[data-response]');
+        const locationBtn = document.getElementById('locationBtn');
+        const currentLocation = document.getElementById('currentLocation');
+        const filterLocation = document.getElementById('filterLocation');
+        const changeLocationBtn = document.getElementById('changeLocationBtn');
+        const locationModal = document.getElementById('locationModal');
+        const closeModal = document.getElementById('closeModal');
+        const detectLocationBtn = document.getElementById('detectLocationBtn');
+        const regionsSelect = document.getElementById('regionsSelect');
+        const saveLocationBtn = document.getElementById('saveLocationBtn');
+        const permissionDialog = document.getElementById('permissionDialog');
+        const allowLocation = document.getElementById('allowLocation');
+        const denyLocation = document.getElementById('denyLocation');
+        const guestButtons = document.getElementById('guestButtons');
+        const userProfile = document.getElementById('userProfile');
+        const userName = document.getElementById('userName');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const toast = document.getElementById('toast');
+        
+        // بيانات التصفية
+        let filters = {
+            category: 'all',
+            maxPrice: 500,
+            minRating: 0,
+            responseTime: null,
+            searchQuery: '',
+            sortBy: 'popular',
+            userLocation: null,
+            userCoordinates: null
+        };
+        
+        // دالة لعرض الإشعارات
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            setTimeout(() => toast.className = 'toast', 3000);
+        }
+        
+        // دالة للتحقق من حالة تسجيل الدخول
+        function checkAuthState() {
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    // المستخدم مسجل الدخول
+                    guestButtons.classList.add('hidden');
+                    userProfile.classList.remove('hidden');
+                    
+                    // جلب بيانات المستخدم من Firestore
+                    db.collection('users').doc(user.uid).get()
+                        .then((doc) => {
+                            if (doc.exists) {
+                                const userData = doc.data();
+                                userName.textContent = userData.name || user.email;
+                            }
+                        })
+                        .catch((error) => {
+                            console.error('Error getting user data:', error);
+                        });
+                } else {
+                    // المستخدم غير مسجل الدخول
+                    guestButtons.classList.remove('hidden');
+                    userProfile.classList.add('hidden');
+                }
+            });
+        }
+        
+        // دالة تسجيل الخروج
+        function logout() {
+            auth.signOut()
+                .then(() => {
+                    showToast('تم تسجيل الخروج بنجاح');
+                })
+                .catch((error) => {
+                    showToast('حدث خطأ أثناء تسجيل الخروج', 'error');
+                    console.error('Error signing out:', error);
+                });
+        }
+        
+        // تحديث قيمة السعر
+        priceRange.addEventListener('input', () => {
+            priceValue.textContent = priceRange.value;
+            filters.maxPrice = parseInt(priceRange.value);
+            loadServices();
+        });
+        
+        // البحث
+        searchInput.addEventListener('input', () => {
+            filters.searchQuery = searchInput.value.toLowerCase();
+            loadServices();
+        });
+        
+        // الفرز
+        sortSelect.addEventListener('change', () => {
+            filters.sortBy = sortSelect.value;
+            loadServices();
+        });
+        
+        // التصنيفات
+        categoryButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                categoryButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                filters.category = button.dataset.category;
+                loadServices();
+            });
+        });
+        
+        // التقييم
+        ratingCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                // إلغاء تحديد جميع خانات التقييم الأخرى
+                ratingCheckboxes.forEach(cb => {
+                    if (cb !== checkbox) cb.checked = false;
+                });
+                
+                if (checkbox.checked) {
+                    filters.minRating = parseInt(checkbox.dataset.rating);
+                } else {
+                    filters.minRating = 0;
+                }
+                
+                loadServices();
+            });
+        });
+        
+        // وقت الاستجابة
+        responseCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', () => {
+                // إلغاء تحديد جميع خانات وقت الاستجابة الأخرى
+                responseCheckboxes.forEach(cb => {
+                    if (cb !== checkbox) cb.checked = false;
+                });
+                
+                if (checkbox.checked) {
+                    filters.responseTime = parseInt(checkbox.dataset.response);
+                } else {
+                    filters.responseTime = null;
+                }
+                
+                loadServices();
+            });
+        });
+        
+        // فتح نافذة اختيار الموقع
+        locationBtn.addEventListener('click', () => {
+            locationModal.style.display = 'flex';
+        });
+        
+        changeLocationBtn.addEventListener('click', () => {
+            locationModal.style.display = 'flex';
+        });
+        
+        // إغلاق نافذة اختيار الموقع
+        closeModal.addEventListener('click', () => {
+            locationModal.style.display = 'none';
+        });
+        
+        // تحديد الموقع تلقائياً
+        detectLocationBtn.addEventListener('click', () => {
+            // إظهار نافذة طلب الإذن
+            permissionDialog.style.display = 'flex';
+        });
+        
+        // السماح بتحديد الموقع
+        allowLocation.addEventListener('click', () => {
+            permissionDialog.style.display = 'none';
+            
+            if (navigator.geolocation) {
+                detectLocationBtn.innerHTML = '<i class="fas fa-spinner fa-spin ml-2"></i> جاري تحديد الموقع...';
+                detectLocationBtn.disabled = true;
+                
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const latitude = position.coords.latitude;
+                        const longitude = position.coords.longitude;
+                        
+                        // حفظ الإحداثيات
+                        filters.userCoordinates = { latitude, longitude };
+                        
+                        // جلب اسم المنطقة من الإحداثيات باستخدام خدمة Geocoding
+                        getLocationNameFromAPI(latitude, longitude).then(locationName => {
+                            filters.userLocation = locationName;
+                            currentLocation.textContent = locationName;
+                            filterLocation.textContent = locationName;
+                            detectLocationBtn.innerHTML = '<i class="fas fa-location-arrow ml-2"></i> تحديد الموقع تلقائياً';
+                            detectLocationBtn.disabled = false;
+                            
+                            // تحديد المنطقة في القائمة
+                            regionsSelect.value = locationName;
+                            
+                            // إعادة تحميل الخدمات مع التصفية حسب الموقع
+                            loadServices();
+                            
+                            // حفظ في localStorage
+                            localStorage.setItem('userLocation', locationName);
+                            localStorage.setItem('userCoordinates', JSON.stringify({ latitude, longitude }));
+                        }).catch(error => {
+                            alert('تعذر الحصول على اسم الموقع. يرجى اختيار منطقة يدوياً.');
+                            detectLocationBtn.innerHTML = '<i class="fas fa-location-arrow ml-2"></i> تحديد الموقع تلقائياً';
+                            detectLocationBtn.disabled = false;
+                        });
+                    },
+                    (error) => {
+                        let errorMessage = 'تعذر تحديد موقعك. ';
+                        switch(error.code) {
+                            case error.PERMISSION_DENIED:
+                                errorMessage += 'لقد رفضت طلب تحديد الموقع.';
+                                break;
+                            case error.POSITION_UNAVAILABLE:
+                                errorMessage += 'معلومات الموقع غير متاحة.';
+                                break;
+                            case error.TIMEOUT:
+                                errorMessage += 'انتهت مهلة طلب تحديد الموقع.';
+                                break;
+                            default:
+                                errorMessage += 'حدث خطأ غير معروف.';
+                                break;
+                        }
+                        alert(errorMessage + ' يرجى اختيار منطقة يدوياً.');
+                        detectLocationBtn.innerHTML = '<i class="fas fa-location-arrow ml-2"></i> تحديد الموقع تلقائياً';
+                        detectLocationBtn.disabled = false;
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 60000
+                    }
+                );
+            } else {
+                alert('متصفحك لا يدعم تحديد الموقع. يرجى اختيار منطقة يدوياً.');
+            }
+        });
+        
+        // رفض تحديد الموقع
+        denyLocation.addEventListener('click', () => {
+            permissionDialog.style.display = 'none';
+            alert('يمكنك اختيار منطقة يدوياً من القائمة.');
+        });
+        
+        // اختيار منطقة يدوياً
+        regionsSelect.addEventListener('change', () => {
+            if (regionsSelect.value) {
+                filters.userLocation = regionsSelect.value;
+                filters.userCoordinates = null; // إعادة تعيين الإحداثيات عند الاختيار اليدوي
+            }
+        });
+        
+        // حفظ الموقع
+        saveLocationBtn.addEventListener('click', () => {
+            if (filters.userLocation) {
+                currentLocation.textContent = filters.userLocation;
+                filterLocation.textContent = filters.userLocation;
+                locationModal.style.display = 'none';
+                
+                // حفظ في localStorage
+                localStorage.setItem('userLocation', filters.userLocation);
+                if (filters.userCoordinates) {
+                    localStorage.setItem('userCoordinates', JSON.stringify(filters.userCoordinates));
+                }
+                
+                // إعادة تحميل الخدمات مع التصفية حسب الموقع
+                loadServices();
+            } else {
+                alert('يرجى اختيار منطقة أولاً.');
+            }
+        });
+        
+        // تسجيل الخروج
+        logoutBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            logout();
+        });
+        
+        // دالة للحصول على اسم الموقع من الإحداثيات باستخدام Nominatim API
+        function getLocationNameFromAPI(latitude, longitude) {
+            return new Promise((resolve, reject) => {
+                const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=ar`;
+                
+                fetch(url)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data && data.address) {
+                            // محاولة الحصول على اسم المدينة أو المنطقة
+                            const city = data.address.city || data.address.town || data.address.village || data.address.county;
+                            if (city) {
+                                resolve(city);
+                            } else {
+                                reject('لم يتم العثور على اسم الموقع');
+                            }
+                        } else {
+                            reject('لم يتم العثور على بيانات الموقع');
+                        }
+                    })
+                    .catch(error => {
+                        reject('خطأ في الاتصال بخدمة تحديد الموقع');
+                    });
+            });
+        }
+        
+        // دالة لحساب المسافة بين إحداثيين (صيغة Haversine)
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371; // نصف قطر الأرض بالكيلومتر
+            const dLat = deg2rad(lat2 - lat1);
+            const dLon = deg2rad(lon2 - lon1);
+            const a = 
+                Math.sin(dLat/2) * Math.sin(dLat/2) +
+                Math.cos(deg2rad(lat1)) * Math.cos(deg2rad(lat2)) * 
+                Math.sin(dLon/2) * Math.sin(dLon/2); 
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)); 
+            const distance = R * c; // المسافة بالكيلومتر
+            return distance;
+        }
+        
+        function deg2rad(deg) {
+            return deg * (Math.PI/180);
+        }
+        
+        // تحميل الخدمات
+        function loadServices() {
+            servicesContainer.innerHTML = '';
+            loadingIndicator.classList.remove('hidden');
+            
+            // في التطبيق الحقيقي، سيتم جلب البيانات من Firebase
+            // هنا نستخدم بيانات وهمية للعرض
+            setTimeout(() => {
+                loadingIndicator.classList.add('hidden');
+                
+                // بيانات وهمية للخدمات
+                const dummyServices = [
+                    {
+                        id: 1,
+                        title: "إصلاح تسريبات المياه",
+                        category: "plumbing",
+                        description: "إصلاح جميع أنواع التسريبات في الأنابيب والحنفيات والخزانات",
+                        price: 100,
+                        rating: 4.8,
+                        location: "الرياض",
+                        coordinates: { latitude: 24.7136, longitude: 46.6753 },
+                        image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80",
+                        responseTime: "1 ساعة"
+                    },
+                    {
+                        id: 2,
+                        title: "تركيب وتصليح الحنفيات",
+                        category: "plumbing",
+                        description: "تركيب حنفيات جديدة وإصلاح القديمة مع ضمان عدم التسرب",
+                        price: 80,
+                        rating: 4.7,
+                        location: "جدة",
+                        coordinates: { latitude: 21.4858, longitude: 39.1925 },
+                        image: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80",
+                        responseTime: "2 ساعات"
+                    },
+                    {
+                        id: 3,
+                        title: "تنظيف و疏通 المجاري",
+                        category: "plumbing",
+                        description: "تنظيف المجاري المسدودة باستخدام أحدث التقنيات والمواد",
+                        price: 120,
+                        rating: 4.5,
+                        location: "الرياض",
+                        coordinates: { latitude: 24.7136, longitude: 46.6753 },
+                        image: "https://images.unsplash.com/photo-1615996001375-c7ef13294436?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1171&q=80",
+                        responseTime: "3 ساعات"
+                    },
+                    {
+                        id: 4,
+                        title: "إصلاح أعطال الكهرباء",
+                        category: "electrical",
+                        description: "فحص وإصلاح الأعطال الكهربائية في المنزل بأمان تام",
+                        price: 90,
+                        rating: 4.9,
+                        location: "جدة",
+                        coordinates: { latitude: 21.4858, longitude: 39.1925 },
+                        image: "https://images.unsplash.com/photo-1588615419957-efce51c2c14?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1170&q=80",
+                        responseTime: "1 ساعة"
+                    }
+                ];
+                
+                // تطبيق الفلاتر
+                let filteredServices = dummyServices.filter(service => {
+                    // تصفية حسب التصنيف
+                    if (filters.category !== 'all' && service.category !== filters.category) {
+                        return false;
+                    }
+                    
+                    // تصفية حسب السعر
+                    if (service.price > filters.maxPrice) {
+                        return false;
+                    }
+                    
+                    // تصفية حسب التقييم
+                    if (service.rating < filters.minRating) {
+                        return false;
+                    }
+                    
+                    // تصفية حسب البحث
+                    if (filters.searchQuery && 
+                        !service.title.toLowerCase().includes(filters.searchQuery) &&
+                        !service.description.toLowerCase().includes(filters.searchQuery)) {
+                        return false;
+                    }
+                    
+                    // تصفية حسب الموقع (إذا كان محدداً)
+                    if (filters.userLocation && service.location) {
+                        if (service.location !== filters.userLocation && service.location !== "جميع المناطق") {
+                            return false;
+                        }
+                    }
+                    
+                    return true;
+                });
+                
+                // إضافة معلومات المسافة إذا كانت الإحداثيات متاحة
+                if (filters.userCoordinates) {
+                    filteredServices = filteredServices.map(service => {
+                        if (service.coordinates) {
+                            // حساب المسافة بين المستخدم والخدمة
+                            const distance = calculateDistance(
+                                filters.userCoordinates.latitude,
+                                filters.userCoordinates.longitude,
+                                service.coordinates.latitude,
+                                service.coordinates.longitude
+                            );
+                            return { ...service, distance };
+                        }
+                        return service;
+                    });
+                }
+                
+                // تطبيق الفرز
+                filteredServices.sort((a, b) => {
+                    switch(filters.sortBy) {
+                        case 'rating':
+                            return b.rating - a.rating;
+                        case 'price-low':
+                            return a.price - b.price;
+                        case 'price-high':
+                            return b.price - a.price;
+                        case 'distance':
+                            // الفرز حسب المسافة إذا كانت متاحة
+                            if (a.distance !== undefined && b.distance !== undefined) {
+                                return a.distance - b.distance;
+                            }
+                            return a.title.localeCompare(b.title);
+                        case 'popular':
+                        default:
+                            return a.title.localeCompare(b.title);
+                    }
+                });
+                
+                // عرض الخدمات
+                if (filteredServices.length === 0) {
+                    servicesContainer.innerHTML = `
+                        <div class="col-span-3 text-center py-10">
+                            <i class="fas fa-search text-gray-400 text-5xl mb-4"></i>
+                            <h3 class="text-xl font-semibold text-gray-600">لا توجد خدمات تطابق معايير البحث</h3>
+                            <p class="text-gray-500 mt-2">جرب تعديل الفلاتر أو مصطلحات البحث</p>
+                        </div>
+                    `;
+                } else {
+                    filteredServices.forEach(service => {
+                        const serviceCard = document.createElement('div');
+                        serviceCard.className = 'bg-white rounded-xl overflow-hidden shadow-md service-card';
+                        
+                        // إضافة بادئة المسافة إذا كانت متاحة
+                        let distanceInfo = '';
+                        if (service.distance !== undefined) {
+                            distanceInfo = `<div class="absolute top-3 left-3 bg-blue-600 text-white text-xs px-2 py-1 rounded-full">على بعد ${service.distance.toFixed(1)} كم</div>`;
+                        }
+                        
+                        serviceCard.innerHTML = `
+                            <div class="relative">
+                                <img src="${service.image}" alt="${service.title}" class="w-full h-48 object-cover">
+                                ${distanceInfo}
+                            </div>
+                            <div class="p-5">
+                                <h3 class="font-bold text-lg text-gray-800 mb-2">${service.title}</h3>
+                                <p class="text-gray-600 mb-4">${service.description}</p>
+                                <div class="flex justify-between items-center mb-4">
+                                    <div class="flex items-center">
+                                        <div class="flex text-yellow-400 mr-1">
+                                            ${getStarRating(service.rating)}
+                                        </div>
+                                        <span class="text-gray-500 text-sm">(${service.rating})</span>
+                                    </div>
+                                    <span class="text-blue-600 font-bold">${service.price} ر.س</span>
+                                </div>
+                                <button class="w-full bg-blue-600 text-white py-2 rounded-lg font-medium hover:bg-blue-700 transition-colors">
+                                    اطلب الخدمة الآن
+                                </button>
+                            </div>
+                        `;
+                        servicesContainer.appendChild(serviceCard);
+                    });
+                }
+            }, 1000); // محاكاة وقت التحميل
+        }
+        
+        // دالة لإنشاء تقييم النجوم
+        function getStarRating(rating) {
+            let stars = '';
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 !== 0;
+            
+            for (let i = 0; i < fullStars; i++) {
+                stars += '<i class="fas fa-star"></i>';
+            }
+            
+            if (hasHalfStar) {
+                stars += '<i class="fas fa-star-half-alt"></i>';
+            }
+            
+            const emptyStars = 5 - fullStars - (hasHalfStar ? 1 : 0);
+            for (let i = 0; i < emptyStars; i++) {
+                stars += '<i class="far fa-star"></i>';
+            }
+            
+            return stars;
+        }
+        
+        // تحميل الخدمات عند فتح الصفحة
+        document.addEventListener('DOMContentLoaded', () => {
+            // التحقق من حالة تسجيل الدخول
+            checkAuthState();
+            
+            // محاولة تحميل الموقع المحفوظ
+            const savedLocation = localStorage.getItem('userLocation');
+            if (savedLocation) {
+                filters.userLocation = savedLocation;
+                currentLocation.textContent = savedLocation;
+                filterLocation.textContent = savedLocation;
+                
+                // تحميل الإحداثيات إذا كانت محفوظة
+                const savedCoordinates = localStorage.getItem('userCoordinates');
+                if (savedCoordinates) {
+                    filters.userCoordinates = JSON.parse(savedCoordinates);
+                }
+            }
+            
+            loadServices();
+        });
+    </script>
+    <script>
+  // عناصر DOM
+  const userProfile = document.getElementById('userProfile');
+  const userNameEl = document.getElementById('userName');
+  const userAvatar = document.getElementById('userAvatar');
+  const userBtn = document.getElementById('userBtn');
+  const profileLink = document.getElementById('profileLink');
+  const guestButtons = document.getElementById('guestButtons'); // لو موجود
+  const logoutBtn = document.getElementById('logoutBtn');
+
+  // اسم الصورة الافتراضي لو مفيش صورة
+  const DEFAULT_AVATAR = 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?ixlib=rb-4.0.3&auto=format&fit=crop&w=1160&q=80';
+
+  // تابع لتحديث واجهة المستخدم ببيانات المستخدم
+  function populateUserUI(userData) {
+    // userData: { displayName, email, photoURL, customNameFromDB, uid }
+    const nameToShow = userData.customNameFromDB || userData.displayName || userData.email || 'مستخدم';
+    const avatarToShow = userData.photoURL || DEFAULT_AVATAR;
+
+    userNameEl.textContent = nameToShow;
+    userAvatar.src = avatarToShow;
+    userAvatar.alt = nameToShow;
+
+    // إظهار الـ profile (إخفاء أزرار الضيف لو عندك)
+    if (guestButtons) guestButtons.classList.add('hidden');
+    userProfile.classList.remove('hidden');
+
+    // تحديث رابط الملف الشخصي ليضم uid لو حابب
+    profileLink.href = `profile.html?uid=${userData.uid || ''}`;
+  }
+
+  // تابع لإخفاء واجهة المستخدم المسجل وإظهار أزرار الضيوف
+  function showGuestUI() {
+    if (guestButtons) guestButtons.classList.remove('hidden');
+    userProfile.classList.add('hidden');
+    userNameEl.textContent = '';
+    userAvatar.src = DEFAULT_AVATAR;
+  }
+
+  // التحقق من حالة تسجيل الدخول وجلب بيانات إضافية من Firestore إذا موجودة
+  auth.onAuthStateChanged(async (user) => {
+    if (!user) {
+      showGuestUI();
+      return;
+    }
+
+    try {
+      // حاول تجيب بيانات إضافية من مجموعة users في Firestore
+      const docRef = db.collection('users').doc(user.uid);
+      const doc = await docRef.get();
+
+      const customName = (doc.exists && doc.data().name) ? doc.data().name : null;
+      const customPhoto = (doc.exists && doc.data().photoURL) ? doc.data().photoURL : null;
+      // لو عندك حقول إضافية في doc (مثل phone, city) تقدر تأخذها هنا
+
+      populateUserUI({
+        displayName: user.displayName,
+        email: user.email,
+        photoURL: user.photoURL || customPhoto,
+        customNameFromDB: customName,
+        uid: user.uid
+      });
+    } catch (err) {
+      console.error('خطأ في قراءة بيانات المستخدم من Firestore:', err);
+      // لو فشلنا بالـ Firestore، نعرض بيانات Auth فقط
+      populateUserUI({
+        displayName: user.displayName,
+        email: user.email,
+        photoURL: user.photoURL,
+        uid: user.uid
+      });
+    }
+  });
+
+  // زر تسجيل الخروج (لو مش معرف) — انت معرفه في كودك، دا تذكير
+  logoutBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    auth.signOut()
+      .then(() => {
+        // ممكن تظهر توست أو إعادة توجيه
+        console.log('تم تسجيل الخروج');
+      })
+      .catch(err => {
+        console.error('خطأ تسجيل الخروج:', err);
+      });
+  });
+
+  // (اختياري) لو عايز تضغط على userBtn لفتح الدروبداون
+  userBtn.addEventListener('click', (e) => {
+    // منطق فتح/غلق الدروبداون حسب الـ CSS عندك
+    const dropdown = userBtn.nextElementSibling;
+    if (dropdown) dropdown.classList.toggle('open');
+  });
+</script>
+
+</body>
+</html>

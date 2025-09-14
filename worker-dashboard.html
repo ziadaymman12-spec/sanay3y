@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الصنايعي - صنايعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-gray-100">
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="worker-dashboard.html" class="text-blue-600 text-2xl font-bold">صنايعي</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4 space-x-reverse">
+                    <a href="worker-dashboard.html" class="px-3 py-2 text-blue-600 font-medium">الرئيسية</a>
+                    <a href="worker-jobs.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الطلبات</a>
+                    <a href="worker-profile.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الملف الشخصي</a>
+                    <a href="worker-schedule.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الجدول الزمني</a>
+                </div>
+                
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <button id="logoutBtn" class="px-4 py-2 text-red-600 font-medium">تسجيل الخروج</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- محتوى الصفحة -->
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-gray-800 mb-6">مرحباً بك في لوحة تحكم الصنايعي</h1>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- بطاقات الإحصائيات -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="p-3 bg-blue-100 rounded-full">
+                        <i class="fas fa-briefcase text-blue-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mr-3">الطلبات النشطة</h3>
+                </div>
+                <p class="text-3xl font-bold text-gray-800 mb-2" id="activeJobs">0</p>
+                <p class="text-gray-600">عدد الطلبات التي تعمل عليها حالياً</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="p-3 bg-green-100 rounded-full">
+                        <i class="fas fa-check-circle text-green-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mr-3">الطلبات المكتملة</h3>
+                </div>
+                <p class="text-3xl font-bold text-gray-800 mb-2" id="completedJobs">0</p>
+                <p class="text-gray-600">إجمالي الطلبات التي أكملتها</p>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <div class="flex items-center mb-4">
+                    <div class="p-3 bg-yellow-100 rounded-full">
+                        <i class="fas fa-star text-yellow-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold mr-3">التقييم</h3>
+                </div>
+                <p class="text-3xl font-bold text-gray-800 mb-2" id="rating">0</p>
+                <p class="text-gray-600">تقييمك العام من العملاء</p>
+            </div>
+        </div>
+        
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4">الطلبات الجديدة</h3>
+                <div id="newJobsList">
+                    <p class="text-gray-500 text-center py-4">جاري تحميل الطلبات...</p>
+                </div>
+                <a href="worker-jobs.html" class="block text-center mt-4 text-blue-600 font-medium hover:underline">عرض جميع الطلبات →</a>
+            </div>
+            
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-semibold mb-4">الإعدادات السريعة</h3>
+                <div class="space-y-3">
+                    <label class="flex items-center">
+                        <input type="checkbox" id="availabilityToggle" class="form-checkbox text-blue-600 ml-2">
+                        <span class="text-gray-700">الحالة: متاح للعمل</span>
+                    </label>
+                    <a href="worker-profile.html" class="block py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition duration-300">
+                        <i class="fas fa-user-edit ml-2"></i>
+                        تعديل الملف الشخصي
+                    </a>
+                    <a href="worker-schedule.html" class="block py-2 px-4 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition duration-300">
+                        <i class="fas fa-calendar-alt ml-2"></i>
+                        إدارة الجدول الزمني
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // إعدادات Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGxomQ8hYdtU_LZrors1mSUV5CM_Jd3uc",
+            authDomain: "my-project-83ce2.firebaseapp.com",
+            projectId: "my-project-83ce2",
+            storageBucket: "my-project-83ce2.firebasestorage.app",
+            messagingSenderId: "492998720241",
+            appId: "1:492998720241:web:fc2cdc47d4715129d08750",
+            measurementId: "G-0K6W529MPQ"
+        };
+
+        // تهيئة Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        let currentUserData = null;
+
+        // التحقق من نوع المستخدم
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.href = 'LOGIN2.html';
+                return;
+            }
+
+            const userDoc = await db.collection('users').doc(user.uid).get();
+            
+            if (!userDoc.exists) {
+                await auth.signOut();
+                window.location.href = 'LOGIN2.html';
+                return;
+            }
+
+            currentUserData = userDoc.data();
+            
+            // إذا كان المستخدم ليس صنايعي، توجيهه للواجهة المناسبة
+            if (currentUserData.userType !== 'worker') {
+                if (currentUserData.userType === 'client') {
+                    window.location.href = 'client-dashboard.html';
+                } else {
+                    await auth.signOut();
+                    window.location.href = 'LOGIN2.html';
+                }
+                return;
+            }
+
+            // تحميل بيانات الصنايعي
+            loadWorkerData(user.uid);
+            loadNewJobs(currentUserData.specialty, currentUserData.city);
+        });
+
+        // تحميل بيانات الصنايعي
+        async function loadWorkerData(workerId) {
+            try {
+                // تحديث الإحصائيات
+                document.getElementById('completedJobs').textContent = currentUserData.jobsCompleted || 0;
+                document.getElementById('rating').textContent = currentUserData.rating ? currentUserData.rating.toFixed(1) : '0.0';
+                
+                // تحديث حالة التوفر
+                const availabilityToggle = document.getElementById('availabilityToggle');
+                availabilityToggle.checked = currentUserData.isAvailable !== false;
+                
+                // حساب الطلبات النشطة
+                const activeJobsSnapshot = await db.collection('jobs')
+                    .where('workerId', '==', workerId)
+                    .where('status', 'in', ['accepted', 'in_progress'])
+                    .get();
+                
+                document.getElementById('activeJobs').textContent = activeJobsSnapshot.size;
+                
+                // إضافة مستمع لتغيير حالة التوفر
+                availabilityToggle.addEventListener('change', async () => {
+                    await db.collection('users').doc(workerId).update({
+                        isAvailable: availabilityToggle.checked
+                    });
+                    
+                    // أيضًا تحديث في مجموعة التخصص
+                    await db.collection('specialties')
+                        .doc(currentUserData.specialty)
+                        .collection('workers')
+                        .doc(workerId)
+                        .update({
+                            isAvailable: availabilityToggle.checked
+                        });
+                });
+                
+            } catch (error) {
+                console.error('Error loading worker data:', error);
+            }
+        }
+
+        // تحميل الطلبات الجديدة حسب التخصص والمدينة
+        async function loadNewJobs(specialty, city) {
+            try {
+                const jobsList = document.getElementById('newJobsList');
+                
+                const jobsSnapshot = await db.collection('jobs')
+                    .where('specialty', '==', specialty)
+                    .where('city', '==', city)
+                    .where('status', '==', 'pending')
+                    .orderBy('createdAt', 'desc')
+                    .limit(5)
+                    .get();
+                
+                if (jobsSnapshot.empty) {
+                    jobsList.innerHTML = '<p class="text-gray-500 text-center py-4">لا توجد طلبات جديدة</p>';
+                    return;
+                }
+                
+                jobsList.innerHTML = '';
+                
+                jobsSnapshot.forEach(doc => {
+                    const job = doc.data();
+                    const jobElement = document.createElement('div');
+                    jobElement.className = 'border-b border-gray-200 py-3';
+                    jobElement.innerHTML = `
+                        <h4 class="font-semibold">${job.title}</h4>
+                        <p class="text-gray-600 text-sm">${job.description.substring(0, 60)}...</p>
+                        <p class="text-gray-500 text-xs mt-1">${new Date(job.createdAt.toDate()).toLocaleString('ar-SA')}</p>
+                        <button onclick="viewJob('${doc.id}')" class="mt-2 text-blue-600 text-sm hover:underline">عرض التفاصيل</button>
+                    `;
+                    jobsList.appendChild(jobElement);
+                });
+                
+            } catch (error) {
+                console.error('Error loading new jobs:', error);
+                document.getElementById('newJobsList').innerHTML = '<p class="text-red-500 text-center py-4">حدث خطأ في تحميل الطلبات</p>';
+            }
+        }
+
+        // عرض تفاصيل الوظيفة
+        function viewJob(jobId) {
+            window.location.href = `worker-job-details.html?id=${jobId}`;
+        }
+
+        // تسجيل الخروج
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            try {
+                await auth.signOut();
+                window.location.href = 'LOGIN2.html';
+            } catch (error) {
+                console.error('Logout error:', error);
+            }
+        });
+    </script>
+</body>
+</html>

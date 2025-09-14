@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>صنايعي - طلب حرفي منزلي عند الطلب</title>
+
+    <!-- Tailwind & FontAwesome -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+    <!-- Firebase (compat) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-storage-compat.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+        body { font-family: 'Tajawal', sans-serif; }
+        .hero-pattern {
+            background-color: #f8fafc;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b82f6' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .avatar { width:40px; height:40px; border-radius:50%; object-fit:cover; }
+        /* Dropdown */
+        .dropdown { position: relative; display: inline-block; }
+        .dropdown-content { display: none; position: absolute; left:0; background:#fff; min-width:160px; box-shadow:0 8px 16px rgba(0,0,0,0.1); z-index:50; border-radius:8px; overflow:hidden; text-align:right; }
+        .dropdown:hover .dropdown-content { display:block; }
+        .dropdown-content a { display:block; padding:10px 14px; color:#333; text-decoration:none; }
+        .dropdown-content a:hover { background:#f1f1f1; }
+
+        /* Modal */
+        .modal-backdrop { background: rgba(0,0,0,0.5); position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; }
+        .modal { background:#fff; border-radius:12px; width:95%; max-width:520px; padding:18px; box-shadow:0 20px 60px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- ===== NAVBAR ===== -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <span class="text-blue-600 text-2xl font-bold">صنايعي</span>
+                </div>
+
+                <div class="hidden md:flex space-x-4 space-x-reverse">
+                    <a href="ahmed.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الرئيسية</a>
+                    <a href="work.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">كيف تعمل الخدمة</a>
+                    <a href="brofile.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الملف الشخصي </a>
+                    <a href="#" class="px-3 py-2 text-gray-700 hover:text-blue-600">اتصل بنا</a>
+                </div>
+
+                <!-- Authentication buttons (visible when NOT logged in) -->
+                <div id="auth-buttons" class="flex items-center space-x-3 space-x-reverse">
+                    <a href="login2.html" class="px-4 py-2 text-blue-600 font-medium">تسجيل الدخول</a>
+                    <a href="LOGIN.html" class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 block text-center">
+    إنشاء حساب
+</a>
+
+                </div>
+
+                <!-- User panel (visible when logged in) -->
+                <div id="user-panel" class="hidden items-center space-x-3 space-x-reverse">
+                    <img id="nav-user-photo" src="https://via.placeholder.com/40" alt="avatar" class="avatar">
+                    <div class="dropdown">
+                        <span id="nav-user-name" class="text-gray-800 font-medium cursor-pointer">المستخدم</span>
+                        <div class="dropdown-content">
+                            <a href="profile.html" id="open-edit">تعديل الملف الشخصي</a>
+
+                            <a href="#" id="logout">تسجيل خروج</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:hidden">
+                    <button class="text-gray-700">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ===== HERO ===== -->
+    <section class="hero-pattern py-16">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-4xl md:text-5xl font-bold text-gray-800 leading-tight">
+                        وجدت مشكلة في منزلك؟<br>
+                        <span class="text-blue-600">صنايعي</span> بيوصل في دقائق
+                    </h1>
+                    <p class="text-gray-600 text-xl mt-4">
+                        اطلب صنايعي محترف متخصص في أي مجال بسهولة وسرعة. جميع الحرفيين معتمدين ومراجعتهم متاحة.
+                    </p>
+                    <div class="mt-8 flex flex-wrap gap-3">
+                        
+                        <a href="ask.html" class="inline-block px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 text-center">
+  اطلب خدمة الآن
+</a>
+
+                        <button class="px-6 py-3 bg-white text-blue-600 border border-blue-600 rounded-lg font-medium hover:bg-blue-50">
+                            اعرف أكثر عن الخدمة
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-1/2">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='350' viewBox='0 0 500 350'%3E%3Cpath fill='%233b82f6' fill-opacity='0.2' d='M0,192L26.7,192C53.3,192,107,192,160,202.7C213.3,213,267,235,320,224C373.3,213,427,171,480,149.3C533.3,128,587,128,640,138.7C693.3,149,747,171,800,186.7C853.3,203,907,213,960,197.3C1013.3,181,1067,139,1114,117.3C1162,96,1200,96,1227,96L1254,96L1254,0L1227,0C1200,0,1147,0,1094,0C1040,0,987,0,933,0C880,0,827,0,773,0C720,0,667,0,614,0C560,0,507,0,453,0C400,0,347,0,293,0C240,0,187,0,133,0C80,0,27,0,13,0L0,0Z'%3E%3C/path%3E%3Ccircle cx='250' cy='150' r='100' fill='%233b82f6' fill-opacity='0.3'/%3E%3Cpath fill='%23ffffff' d='M230,130 L270,150 L230,170 Z'/%3E%3C/svg%3E" alt="طلب صنايعي" class="w-full max-w-md mx-auto">
+                </div>
+            </div>
+        </div>
+    </section>
+
+   
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">خدماتنا</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="category-card bg-white rounded-xl shadow-md p-6 text-center transition-all duration-300">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-faucet text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">سباكة</h3>
+                    <p class="text-gray-600">إصلاح تسريبات المياه، تركيب وتصليح الحنفيات،疏通 المجاري</p>
+                </div>
+                <div class="category-card bg-white rounded-xl shadow-md p-6 text-center transition-all duration-300">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-bolt text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">كهرباء</h3>
+                    <p class="text-gray-600">إصلاح أعطال الكهرباء، تركيب وصيانة اللمبات والمراوح</p>
+                </div>
+                <div class="category-card bg-white rounded-xl shadow-md p-6 text-center transition-all duration-300">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-hammer text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">نجارة</h3>
+                    <p class="text-gray-600">تصليح الأثاث، تركيب الأبواب والخزانات، أعمال النجارة المنزلية</p>
+                </div>
+                <div class="category-card bg-white rounded-xl shadow-md p-6 text-center transition-all duration-300">
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-fan text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">تكييف وتبريد</h3>
+                    <p class="text-gray-600">صيانة المكيفات، تنظيفها، إصلاح أعطال التبريد</p>
+                </div>
+            </div>
+
+            <div class="text-center mt-10">
+                <button class="px-6 py-3 bg-white text-blue-600 border border-blue-600 rounded-lg font-medium hover:bg-blue-50">عرض جميع الخدمات</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== بقية الأقسام ... (تم الإبقاء كما هي) ===== -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">كيف تعمل الخدمة</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold">1</div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">اختر الخدمة</h3>
+                    <p class="text-gray-600">حدد نوع المشكلة واختر التخصص المطلوب من قائمة الخدمات</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold">2</div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">اختر الصنايعي</h3>
+                    <p class="text-gray-600">اطلع على profiles الصنايعية المتاحين، تقييماتهم وأسعارهم</p>
+                </div>
+                <div class="bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-4 text-white text-2xl font-bold">3</div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">احصل على الخدمة</h3>
+                    <p class="text-gray-600">قم بالحجز وادفع إلكترونيًا أو نقدًا بعد انتهاء الخدمة</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- صنايعية متميزون و بقية الصفحة تظل كما هي (تم حفظ التصميم) -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">صنايعية متميزون</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- صنايعي 1 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="h-40 bg-blue-200 relative">
+                        <div class="absolute bottom-0 right-4 transform translate-y-1/2">
+                            <div class="w-20 h-20 bg-white rounded-full p-1">
+                                <div class="w-full h-full bg-gray-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-12">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">محمد أحمد</h3>
+                                <p class="text-gray-600">سباك محترف</p>
+                            </div>
+                            <div class="flex items-center bg-blue-50 px-2 py-1 rounded">
+                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                <span class="font-semibold">4.8</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-gray-600">
+                            <i class="fas fa-briefcase ml-2"></i>
+                            <span>5 سنوات خبرة</span>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-lg font-semibold text-blue-600">50 جنيه مصري</span>
+                            <span class="text-gray-500 text-sm mr-2">سعر الكشف</span>
+                        </div>
+                        <button class="mt-4 w-full py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">اطلب الخدمة</button>
+                    </div>
+                </div>
+                <!-- صنايعي 2 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="h-40 bg-green-200 relative">
+                        <div class="absolute bottom-0 right-4 transform translate-y-1/2">
+                            <div class="w-20 h-20 bg-white rounded-full p-1">
+                                <div class="w-full h-full bg-gray-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-12">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">خالد السعدي</h3>
+                                <p class="text-gray-600">كهربائي منزلي</p>
+                            </div>
+                            <div class="flex items-center bg-blue-50 px-2 py-1 rounded">
+                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                <span class="font-semibold">4.9</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-gray-600">
+                            <i class="fas fa-briefcase ml-2"></i>
+                            <span>7 سنوات خبرة</span>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-lg font-semibold text-blue-600">45 جنيه مصري</span>
+                            <span class="text-gray-500 text-sm mr-2">سعر الكشف</span>
+                        </div>
+                        <button class="mt-4 w-full py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">اطلب الخدمة</button>
+                    </div>
+                </div>
+                <!-- صنايعي 3 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="h-40 bg-yellow-200 relative">
+                        <div class="absolute bottom-0 right-4 transform translate-y-1/2">
+                            <div class="w-20 h-20 bg-white rounded-full p-1">
+                                <div class="w-full h-full bg-gray-200 rounded-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-6 pt-12">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <h3 class="text-xl font-semibold text-gray-800">سعيد الغامدي</h3>
+                                <p class="text-gray-600">فني تكييف وتبريد</p>
+                            </div>
+                            <div class="flex items-center bg-blue-50 px-2 py-1 rounded">
+                                <i class="fas fa-star text-yellow-400 mr-1"></i>
+                                <span class="font-semibold">4.7</span>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex items-center text-gray-600">
+                            <i class="fas fa-briefcase ml-2"></i>
+                            <span>6 سنوات خبرة</span>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-lg font-semibold text-blue-600">60 جنيه </span>
+                            <span class="text-gray-500 text-sm mr-2">سعر الكشف</span>
+                        </div>
+                        <button class="mt-4 w-full py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">اطلب الخدمة</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-10">
+                <button class="px-6 py-3 bg-white text-blue-600 border border-blue-600 rounded-lg font-medium hover:bg-blue-50">عرض جميع الصنايعية</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== APP SECTION & FOOTER (كما هي) ===== -->
+    <section class="py-16 bg-blue-600 text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h2 class="text-3xl font-bold mb-6">حمل تطبيق صنايعي الآن</h2>
+                    <p class="text-blue-100 text-lg mb-6">حمّل تطبيقنا الآن واطلب صنايعي محترف في أي وقت ومن أي مكان. متوفر على متجر App Store وGoogle Play.</p>
+                    <div class="flex space-x-4 space-x-reverse">
+                        <button class="px-6 py-3 bg-white text-blue-600 rounded-lg font-medium flex items-center">
+                            <i class="fab fa-apple text-2xl ml-2"></i><span>App Store</span>
+                        </button>
+                        <button class="px-6 py-3 bg-white text-blue-600 rounded-lg font-medium flex items-center">
+                            <i class="fab fa-google-play text-2xl ml-2"></i><span>Google Play</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='250' viewBox='0 0 300 250'%3E%3Crect width='180' height='250' x='60' fill='%23ffffff' rx='20'/%3E%3Crect width='150' height='30' x='75' y='20' fill='%233b82f6' rx='5'/%3E%3Ccircle cx='150' cy='90' r='30' fill='%233b82f6'/%3E%3Crect width='120' height='10' x='90' y='140' fill='%233b82f6' rx='3'/%3E%3Crect width='120' height='10' x='90' y='160' fill='%233b82f6' rx='3'/%3E%3Crect width='120' height='10' x='90' y='180' fill='%233b82f6' rx='3'/%3E%3Crect width='60' height='10' x='120' y='200' fill='%233b82f6' rx='3'/%3E%3C/svg%3E" alt="تطبيق صنايعي" class="w-64">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">صنايعي</h3>
+                    <p class="text-gray-400">منصة تواصل بين العملاء والصنايعية المحترفين لتقديم خدمات منزلية بجودة عالية وسرعة.</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">روابط سريعة</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">الرئيسية</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">عن صنايعي</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">الخدمات</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">الخدمات</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">سباكة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">كهرباء</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">نجارة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">تكييف وتبريد</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">تواصل معنا</h3>
+                    <div class="flex space-x-4 space-x-reverse mb-4">
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                    <p class="text-gray-400"><i class="fas fa-envelope ml-2"></i> info@sanaei.com</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400"><p>© 2023 صنايعي. جميع الحقوق محفوظة.</p></div>
+        </div>
+    </footer>
+
+    <!-- ========== Edit Profile Modal (hidden by default) ========== -->
+    <div id="editModal" class="hidden">
+        <div class="modal-backdrop">
+            <div class="modal">
+                <h3 class="text-xl font-semibold mb-3">تعديل الملف الشخصي</h3>
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-sm mb-1">الاسم</label>
+                        <input id="profile-name" type="text" class="w-full border rounded px-3 py-2" placeholder="الاسم الذي سيظهر">
+                    </div>
+                    <div>
+                        <label class="block text-sm mb-1">رابط الصورة (اختياري)</label>
+                        <input id="profile-photo-url" type="text" class="w-full border rounded px-3 py-2 mb-2" placeholder="أدخل رابط صورة أو ارفع ملف">
+                        <div class="flex items-center gap-2 mt-2">
+                            <input id="profile-photo-file" type="file" accept="image/*">
+                            <span class="text-sm text-gray-500">أو اختر ملف للرفع</span>
+                        </div>
+                        <div id="preview-wrap" class="mt-3 hidden">
+                            <p class="text-sm mb-1">معاينة الصورة:</p>
+                            <img id="preview-img" src="" alt="preview" class="w-24 h-24 rounded-full object-cover border">
+                        </div>
+                    </div>
+                    <div class="flex justify-between">
+                        <button id="close-edit" class="px-4 py-2 bg-gray-200 rounded">إلغاء</button>
+                        <button id="save-edit" class="px-4 py-2 bg-blue-600 text-white rounded">حفظ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= Firebase + Logic ================= -->
+    <script>
+        /***** ====== Firebase config (من عندك) ====== *****/
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGxomQ8hYdtU_LZrors1mSUV5CM_Jd3uc",
+            authDomain: "my-project-83ce2.firebaseapp.com",
+            projectId: "my-project-83ce2",
+            storageBucket: "my-project-83ce2.firebasestorage.app",
+            messagingSenderId: "492998720241",
+            appId: "1:492998720241:web:fc2cdc47d4715129d08750",
+            measurementId: "G-0K6W529MPQ"
+        };
+
+        // تهيئة Firebase (compat)
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        } else {
+            firebase.app();
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const storage = firebase.storage();
+
+        // عناصر الـ DOM
+        const authButtons = document.getElementById('auth-buttons');
+        const userPanel = document.getElementById('user-panel');
+        const navUserName = document.getElementById('nav-user-name');
+        const navUserPhoto = document.getElementById('nav-user-photo');
+        const openEditBtn = document.getElementById('open-edit');
+        const logoutBtn = document.getElementById('logout');
+
+        const editModal = document.getElementById('editModal');
+        const closeEditBtn = document.getElementById('close-edit');
+        const saveEditBtn = document.getElementById('save-edit');
+        const profileNameInput = document.getElementById('profile-name');
+        const profilePhotoUrlInput = document.getElementById('profile-photo-url');
+        const profilePhotoFileInput = document.getElementById('profile-photo-file');
+        const previewWrap = document.getElementById('preview-wrap');
+        const previewImg = document.getElementById('preview-img');
+
+        // افتراضي: صورة نافية
+        const DEFAULT_AVATAR = 'https://via.placeholder.com/150?text=avatar';
+
+        // مراقبة حالة المصادقة
+        auth.onAuthStateChanged(async (user) => {
+            if (user) {
+                // user logged in
+                authButtons.classList.add('hidden');
+                userPanel.classList.remove('hidden');
+
+                // جلب بيانات إضافية من Firestore (لو محفوظة)
+                try {
+                    const userDocRef = db.collection('users').doc(user.uid);
+                    const userDoc = await userDocRef.get();
+                    if (userDoc.exists) {
+                        const data = userDoc.data();
+                        navUserName.textContent = data.displayName || data.name || user.displayName || user.email || 'مستخدم';
+                        const photo = data.photoURL || data.profileImage || user.photoURL || DEFAULT_AVATAR;
+                        navUserPhoto.src = photo;
+                    } else {
+                        // لو مش موجود في Firestore، نستخدم بيانات Auth أو قيم افتراضية، وننشئ مستند بسيط
+                        navUserName.textContent = user.displayName || user.email || 'مستخدم';
+                        navUserPhoto.src = user.photoURL || DEFAULT_AVATAR;
+                        await userDocRef.set({
+                            displayName: user.displayName || null,
+                            email: user.email || null,
+                            photoURL: user.photoURL || null,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                    }
+                } catch (err) {
+                    console.error('Firestore read error:', err);
+                    navUserName.textContent = user.displayName || user.email || 'مستخدم';
+                    navUserPhoto.src = user.photoURL || DEFAULT_AVATAR;
+                }
+            } else {
+                // user logged out
+                authButtons.classList.remove('hidden');
+                userPanel.classList.add('hidden');
+            }
+        });
+
+        // فتح نافذة تعديل الملف الشخصي
+        openEditBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) {
+                alert('يجب أن تكون مسجلاً للدخول لتعديل الملف الشخصي.');
+                return;
+            }
+            // جلب بيانات Firestore لو موجودة
+            try {
+                const docRef = db.collection('users').doc(user.uid);
+                const docSnap = await docRef.get();
+                const data = docSnap.exists ? docSnap.data() : {};
+                profileNameInput.value = data.displayName || data.name || user.displayName || '';
+                profilePhotoUrlInput.value = data.photoURL || data.profileImage || user.photoURL || '';
+                if (profilePhotoUrlInput.value) {
+                    previewImg.src = profilePhotoUrlInput.value;
+                    previewWrap.classList.remove('hidden');
+                } else {
+                    previewWrap.classList.add('hidden');
+                }
+            } catch (err) {
+                console.error('Error fetching profile for edit:', err);
+            }
+            editModal.classList.remove('hidden');
+        });
+
+        // إغلاق المودال
+        closeEditBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            editModal.classList.add('hidden');
+            profilePhotoFileInput.value = '';
+            // previewWrap.classList.add('hidden');
+        });
+
+        // معاينة عند اختيار ملف
+        profilePhotoFileInput.addEventListener('change', (ev) => {
+            const file = ev.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                previewImg.src = e.target.result;
+                previewWrap.classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // حفظ التغييرات: رفع الصورة (لو تم اختيار ملف) ثم تحديث Auth و Firestore
+        saveEditBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            if (!user) {
+                alert('يوجد خطأ: المستخدم غير موجود.');
+                return;
+            }
+
+            const newName = profileNameInput.value.trim();
+            const photoUrlText = profilePhotoUrlInput.value.trim();
+            const file = profilePhotoFileInput.files[0];
+
+            try {
+                let finalPhotoURL = null;
+
+                if (file) {
+                    // رفع الملف إلى Storage تحت مجلد profileImages/{uid}/timestamp_filename
+                    const storageRef = storage.ref().child(`profileImages/${user.uid}/${Date.now()}_${file.name}`);
+                    const snapshot = await storageRef.put(file);
+                    finalPhotoURL = await snapshot.ref.getDownloadURL();
+                } else if (photoUrlText) {
+                    finalPhotoURL = photoUrlText;
+                }
+
+                const updateObj = {};
+                if (newName) updateObj.displayName = newName;
+                if (finalPhotoURL) updateObj.photoURL = finalPhotoURL;
+
+                if (Object.keys(updateObj).length === 0) {
+                    alert('لا توجد تغييرات للحفظ.');
+                    return;
+                }
+
+                // تحديث ملف Auth (displayName و photoURL)
+                await user.updateProfile(updateObj);
+
+                // حفظ نسخة في Firestore تحت users/{uid}
+                await db.collection('users').doc(user.uid).set({
+                    displayName: user.displayName || newName || null,
+                    photoURL: user.photoURL || finalPhotoURL || null,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+
+                // تحديث الواجهة
+                navUserName.textContent = user.displayName || newName || user.email;
+                navUserPhoto.src = user.photoURL || finalPhotoURL || navUserPhoto.src;
+
+                alert('تم تحديث الملف الشخصي بنجاح.');
+                editModal.classList.add('hidden');
+                profilePhotoFileInput.value = '';
+            } catch (err) {
+                console.error('Update profile error:', err);
+                alert('حدث خطأ أثناء الحفظ: ' + (err.message || err));
+            }
+        });
+
+        // تسجيل الخروج
+        logoutBtn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            try {
+                await auth.signOut();
+                // عند تسجيل الخروج نقدر نعيد تحميل الصفحة لتحديث الواجهة
+                location.reload();
+            } catch (err) {
+                console.error('Logout error:', err);
+                alert('خطأ أثناء تسجيل الخروج: ' + err.message);
+            }
+        });
+
+        // Optional: زر "اطلب خدمة الآن" لو المستخدم مسجل يوجّه لصفحة الحجز، لو لا يوجّه لتسجيل الدخول
+        document.getElementById('order-now').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (auth.currentUser) {
+                // هنا ممكن توجّه لصفحة الطلب/الحجز داخل موقعك
+                window.location.href = "create-order.html"; // غيّر حسب مسار مشروعك
+            } else {
+                // لو مش مسجّل شجع المستخدم على التسجيل
+                window.location.href = "login2.html";
+            }
+        });
+
+        // --- IntersectionObserver effects (أصلي مكتوب عندك) ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = { root: null, rootMargin: '0px', threshold: 0.1 };
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-fade-in');
+                    }
+                });
+            }, observerOptions);
+            document.querySelectorAll('.category-card').forEach(card => observer.observe(card));
+        });
+        
+
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيف تعمل الخدمة - صنايعي</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap');
+        body {
+            font-family: 'Tajawal', sans-serif;
+        }
+        .hero-pattern {
+            background-color: #f8fafc;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%233b82f6' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .step-card {
+            transition: all 0.3s ease;
+        }
+        .step-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        .step-number {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #3b82f6;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- شريط التنقل -->
+    <nav class="bg-white shadow-md">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center">
+                    <a href="ahmed.html" class="text-blue-600 text-2xl font-bold">صنايعي</a>
+                </div>
+                
+                <div class="hidden md:flex space-x-4 space-x-reverse">
+                    <a href="ahmed.html" class="px-3 py-2 text-gray-700 hover:text-blue-600">الرئيسية</a>
+                    <a href="how-it-works.html" class="px-3 py-2 text-blue-600 font-medium">كيف تعمل الخدمة</a>
+                    <a href="#" class="px-3 py-2 text-gray-700 hover:text-blue-600">الصنايعية المعتمدين</a>
+                    <a href="#" class="px-3 py-2 text-gray-700 hover:text-blue-600">اتصل بنا</a>
+                </div>
+                
+                <div class="flex items-center space-x-3 space-x-reverse">
+                    <a href="login2.html" class="px-4 py-2 text-blue-600 font-medium">تسجيل الدخول</a>
+                    <a href="register.html">
+                        <button class="px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700">
+                            إنشاء حساب
+                        </button>
+                    </a>
+                </div>
+                
+                <div class="md:hidden">
+                    <button class="text-gray-700">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- قسم البطل -->
+    <section class="hero-pattern py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 leading-tight mb-6">
+                كيف تعمل خدمة <span class="text-blue-600">صنايعي</span>؟
+            </h1>
+            <p class="text-gray-600 text-xl mb-8">
+                خطوات بسيطة للحصول على أفضل الخدمات المنزلية من حرفيين محترفين
+            </p>
+        </div>
+    </section>
+
+    <!-- خطوات العمل -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- الخطوة 1 -->
+                <div class="step-card bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="step-number">1</div>
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-clipboard-list text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">اختر الخدمة</h3>
+                    <p class="text-gray-600">اختر من بين مجموعة واسعة من الخدمات المنزلية المتاحة لدينا</p>
+                </div>
+                
+                <!-- الخطوة 2 -->
+                <div class="step-card bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="step-number">2</div>
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-user-check text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">اختر الصنايعي</h3>
+                    <p class="text-gray-600">اطلع على ملفات الصنايعية، تقييماتهم وأسعارهم واختر المناسب لك</p>
+                </div>
+                
+                <!-- الخطوة 3 -->
+                <div class="step-card bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="step-number">3</div>
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-calendar-check text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">حدد الموعد</h3>
+                    <p class="text-gray-600">اختر الوقت والتاريخ المناسبين لزيارة الصنايعي لمنزلك</p>
+                </div>
+                
+                <!-- الخطوة 4 -->
+                <div class="step-card bg-white rounded-xl shadow-md p-6 text-center">
+                    <div class="step-number">4</div>
+                    <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tools text-blue-600 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">احصل على الخدمة</h3>
+                    <p class="text-gray-600">استلم الخدمة بأعلى جودة وادفع بالطريقة التي تناسبك</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- شرح مفصل للخطوات -->
+    <section class="py-16 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">تفاصيل خطوات الخدمة</h2>
+            
+            <div class="space-y-12">
+                <!-- الخطوة 1 مفصلة -->
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/3 mb-6 md:mb-0 flex justify-center">
+                        <div class="w-64 h-64 bg-blue-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-clipboard-list text-blue-600 text-6xl"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 md:pr-8">
+                        <div class="flex items-center mb-4">
+                            <div class="step-number">1</div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mr-4">اختر الخدمة المطلوبة</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">
+                            تصفح قائمة الخدمات المتاحة لدينا واختر ما يناسب احتياجاتك. لدينا مجموعة واسعة من الخدمات المنزلية تشمل:
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>خدمات السباكة وإصلاح التسريبات</li>
+                            <li>أعمال الكهرباء والتركيبات</li>
+                            <li>أعمال النجارة والأثاث</li>
+                            <li>خدمات التكييف والتبريد</li>
+                            <li>أعمال النقاشة والدهانات</li>
+                            <li>وغيرها من الخدمات المنزلية</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- الخطوة 2 مفصلة -->
+                <div class="flex flex-col md:flex-row-reverse items-center">
+                    <div class="md:w-1/3 mb-6 md:mb-0 flex justify-center">
+                        <div class="w-64 h-64 bg-green-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user-check text-green-600 text-6xl"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 md:pl-8">
+                        <div class="flex items-center mb-4">
+                            <div class="step-number" style="background-color: #10B981;">2</div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mr-4">اختر الصنايعي المناسب</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">
+                            بعد اختيار الخدمة، ستظهر لك قائمة بالصنايعية المتاحين في منطقتك. يمكنك:
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>معرفة تقييم كل صنايعي من عملاء سابقين</li>
+                            <li>رؤية أعمال سابقة قام بها</li>
+                            <li>مقارنة الأسعار بين مختلف الصنايعية</li>
+                            <li>الاطلاع على سنوات الخبرة والتخصصات</li>
+                            <li>قراءة التعليقات والتقييمات من العملاء</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- الخطوة 3 مفصلة -->
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/3 mb-6 md:mb-0 flex justify-center">
+                        <div class="w-64 h-64 bg-yellow-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-calendar-check text-yellow-600 text-6xl"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 md:pr-8">
+                        <div class="flex items-center mb-4">
+                            <div class="step-number" style="background-color: #F59E0B;">3</div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mr-4">حدد الموعد المناسب</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">
+                            بعد اختيار الصنايعي، يمكنك تحديد الموعد المناسب لزيارته لمنزلك. لديك الخيارات التالية:
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>اختيار التاريخ والوقت المناسبين لك</li>
+                            <li>الحصول على تأكيد فوري من الصنايعي</li>
+                            <li>إمكانية إعادة جدولة الموعد إذا لزم الأمر</li>
+                            <li>تذكير قبل الموعد بفترة مناسبة</li>
+                            <li>إمكانية التواصل مع الصنايعي قبل الموعد</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <!-- الخطوة 4 مفصلة -->
+                <div class="flex flex-col md:flex-row-reverse items-center">
+                    <div class="md:w-1/3 mb-6 md:mb-0 flex justify-center">
+                        <div class="w-64 h-64 bg-purple-100 rounded-full flex items-center justify-center">
+                            <i class="fas fa-tools text-purple-600 text-6xl"></i>
+                        </div>
+                    </div>
+                    <div class="md:w-2/3 md:pl-8">
+                        <div class="flex items-center mb-4">
+                            <div class="step-number" style="background-color: #8B5CF6;">4</div>
+                            <h3 class="text-2xl font-semibold text-gray-800 mr-4">احصل على الخدمة</h3>
+                        </div>
+                        <p class="text-gray-700 text-lg mb-4">
+                            في اليوم المحدد، سيحضر الصنايعي في الوقت المتفق عليه لتقديم الخدمة. بعد الانتهاء:
+                        </p>
+                        <ul class="list-disc list-inside text-gray-700 space-y-2">
+                            <li>تقييم جودة الخدمة المقدمة</li>
+                            <li>الدفع بعد استلام الخدمة بالكامل</li>
+                            <li>خيارات دفع متعددة (نقدي، تحويل بنكي، بطاقة ائتمان)</li>
+                            <li>إمكانية طلب ضمان على الخدمة إذا لزم الأمر</li>
+                            <li>تقييم الصنايعي ومشاركة تجربتك مع الآخرين</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- مميزات الخدمة -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">مميزات استخدام صنايعي</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="bg-blue-50 rounded-xl p-6">
+                    <div class="w-12 h-12 bg-blue-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-shield-alt text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">صنايعية موثوقون</h3>
+                    <p class="text-gray-600">جميع الصنايعية على منصتنا يتم التحقق من هوياتهم ومهاراتهم قبل القبول</p>
+                </div>
+                
+                <div class="bg-green-50 rounded-xl p-6">
+                    <div class="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-money-bill-wave text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">أسعار عادلة</h3>
+                    <p class="text-gray-600">أسعارنا تنافسية وشفافة بدون مفاجآت أو تكاليف خفية</p>
+                </div>
+                
+                <div class="bg-purple-50 rounded-xl p-6">
+                    <div class="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-clock text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">توفير الوقت</h3>
+                    <p class="text-gray-600">لا داعي للبحث مطولاً، وجدنا لك الصنايعي المناسب في دقائق</p>
+                </div>
+                
+                <div class="bg-yellow-50 rounded-xl p-6">
+                    <div class="w-12 h-12 bg-yellow-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-star text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">تقييمات حقيقية</h3>
+                    <p class="text-gray-600">اقرأ تجارب عملاء حقيقيين واختر أفضل الصنايعية بناءً على تقييمات موثوقة</p>
+                </div>
+                
+                <div class="bg-red-50 rounded-xl p-6">
+                    <div class="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-headset text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">دعم فني</h3>
+                    <p class="text-gray-600">فريق دعم فني متاح لمساعدتك في أي استفسار أو مشكلة</p>
+                </div>
+                
+                <div class="bg-indigo-50 rounded-xl p-6">
+                    <div class="w-12 h-12 bg-indigo-600 rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-lock text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-800 mb-2">دفع آمن</h3>
+                    <p class="text-gray-600">أنظمة دفع آمنة ومحمية保障 لجميع معاملاتك المالية</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- دعوة للعمل -->
+    <section class="py-16 bg-blue-600 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold mb-6">جرب خدمتنا الآن!</h2>
+            <p class="text-blue-100 text-xl mb-8">
+                انضم إلى آلاف العملاء الذين استفادوا من خدماتنا ووفر وقتك وجهدك
+            </p>
+            <a href="register.html">
+                <button class="px-8 py-3 bg-white text-blue-600 rounded-lg font-medium hover:bg-blue-50 text-lg">
+                    إنشاء حساب جديد
+                </button>
+            </a>
+        </div>
+    </section>
+
+    <!-- التذييل -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">صنايعي</h3>
+                    <p class="text-gray-400">
+                        منصة تواصل بين العملاء والصنايعية المحترفين لتقديم خدمات منزلية بجودة عالية وسرعة.
+                    </p>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">روابط سريعة</h3>
+                    <ul class="space-y-2">
+                        <li><a href="ahmed.html" class="text-gray-400 hover:text-white">الرئيسية</a></li>
+                        <li><a href="how-it-works.html" class="text-gray-400 hover:text-white">كيف تعمل الخدمة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">الصنايعية المعتمدين</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">اتصل بنا</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">الخدمات</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white">سباكة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">كهرباء</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">نجارة</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white">تكييف وتبريد</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">تواصل معنا</h3>
+                    <div class="flex space-x-4 space-x-reverse mb-4">
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 bg-gray-700 rounded-full flex items-center justify-center hover:bg-blue-600">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                    <p class="text-gray-400">
+                        <i class="fas fa-envelope ml-2"></i>
+                        info@sanaei.com
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-400">
+                <p>© 2023 صنايعي. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // كود جافاسكريبت بسيط للتفاعلية
+        document.addEventListener('DOMContentLoaded', function() {
+            // إضافة تأثيرات عند التمرير
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px',
+                threshold: 0.1
+            };
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('animate-fade-in');
+                    }
+                });
+            }, observerOptions);
+            
+            document.querySelectorAll('.step-card').forEach(card => {
+                observer.observe(card);
+            });
+        });
+    </script>
+</body>
+</html>
